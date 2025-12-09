@@ -11,6 +11,15 @@ import {
 } from "@/components/ui/card";
 import { homes } from "@/lib/data";
 import { PlusCircle, Wrench } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { AddHomeForm } from "@/components/add-home-form";
 
 export default function HomesPage() {
   return (
@@ -22,9 +31,22 @@ export default function HomesPage() {
             Manage your properties and their details.
           </p>
         </div>
-        <Button>
-          <PlusCircle className="mr-2 h-4 w-4" /> Add New Home
-        </Button>
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button>
+              <PlusCircle className="mr-2 h-4 w-4" /> Add New Home
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>Add New Home</DialogTitle>
+              <DialogDescription>
+                Fill in the details for your new property. Click save when you're done.
+              </DialogDescription>
+            </DialogHeader>
+            <AddHomeForm />
+          </DialogContent>
+        </Dialog>
       </div>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {homes.map((home) => (

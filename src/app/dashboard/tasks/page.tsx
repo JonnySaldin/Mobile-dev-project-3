@@ -30,6 +30,15 @@ import { tasks as allTasks, homes } from "@/lib/data";
 import { isBefore, parseISO } from "date-fns";
 import Link from "next/link";
 import type { MaintenanceTask } from "@/types";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { AddTaskForm } from "@/components/add-task-form";
 
 export default function TasksPage() {
     const now = new Date();
@@ -123,12 +132,25 @@ export default function TasksPage() {
             </p>
           </div>
           <div className="ml-auto flex items-center gap-2">
-            <Button size="sm" className="h-8 gap-1">
-              <PlusCircle className="h-3.5 w-3.5" />
-              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-                Add Task
-              </span>
-            </Button>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button size="sm" className="h-8 gap-1">
+                  <PlusCircle className="h-3.5 w-3.5" />
+                  <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                    Add Task
+                  </span>
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                  <DialogTitle>Add New Task</DialogTitle>
+                  <DialogDescription>
+                    Fill in the details for the new maintenance task.
+                  </DialogDescription>
+                </DialogHeader>
+                <AddTaskForm />
+              </DialogContent>
+            </Dialog>
           </div>
        </div>
 
