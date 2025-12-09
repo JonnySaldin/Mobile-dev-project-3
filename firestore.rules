@@ -1,0 +1,154 @@
+/**
+ * @file firestore.rules
+ * @description Firestore Security Rules for the HomeHub application.
+ *
+ * @version 1.0.0
+ *
+ * @philosophy
+ * This ruleset enforces a strict user-ownership model. The core principle is that users
+ * have complete control over their own data, and no access to the data of other users.
+ * Publicly accessible data is explicitly segregated into its own top-level collection.
+ *
+ * @structure
+ * Data is organized hierarchically under a `/users/{userId}` path. This structure
+ * allows for simple, performant, and secure rules based on the user's ID in the
+ * document path, avoiding the need for costly cross-document reads (`get()`) for
+ * authorization. A separate top-level collection, `/resourceArticles`, is used for
+ * globally readable content.
+ *
+ * @decisions
+ * - User Isolation: A user can only read or write documents located within their own
+ *   data tree (i.e., `/users/{their_own_userId}/...`).
+ * - No User Listing: It is not possible to query the top-level `/users` collection,
+ *   preventing enumeration of all application users.
+ * - Public Content: The `/resourceArticles` collection is publicly readable by anyone,
+ *   including unauthenticated users. Writes to this collection are currently disabled
+ *   for all users to ensure data integrity, pending the implementation of an admin role.
+ * - Relational Integrity: On document creation, rules validate that the owner ID inside
+ *   the document matches the owner ID in the path. On updates, these owner IDs are
+ *   enforced as immutable to prevent documents from being "moved" between owners.
+ * - Prototyping Flexibility: Data shapes are not strictly enforced. While authorization
+ *   and relational IDs are validated, other document fields can be added or changed
+ *   flexibly to support rapid application development.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------
+    // Helper Functions
+    // ------------------------------------------------------------------
+
+    /**
+     * @description Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the currently authenticated user's ID matches the
+     *              provided userId, typically from the document path.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    
+    /**
+     * @description Checks if a document exists and the current user is the owner.
+     *              Crucial for secure update and delete operations to prevent modifying
+     *              non-existent data or data the user does not own.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    // ------------------------------------------------------------------
+    // User Profile Rules
+    // ------------------------------------------------------------------
+
+    /**
+     * @description Manages user profile documents.
+     * @path /users/{userId}
+     * @allow (create) An authenticated user creating their own profile document for the first time.
+     * @deny (list) Any user attempting to list all user profiles in the application.
+     * @principle A user's root document can only be created, read, updated, or deleted by that same user.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    // ------------------------------------------------------------------
+    // Home & Sub-collection Rules
+    // ------------------------------------------------------------------
+
+    /**
+     * @description Secures home documents, which are owned by a user.
+     * @path /users/{userId}/homes/{homeId}
+     * @allow (create) The user with id `userId` creating a new home document under their own profile.
+     * @deny (get) A different user trying to read a home document they do not own.
+     * @principle Enforces path-based ownership; access is granted if the request's auth uid matches the `userId` in the path.
+     */
+    match /users/{userId}/homes/{homeId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+    
+    /**
+     * @description Secures appliance documents, which belong to a home.
+     * @path /users/{userId}/homes/{homeId}/appliances/{applianceId}
+     * @allow (list) The user with id `userId` listing all appliances for one of their homes.
+     * @deny (create) The user `userId` trying to create an appliance under another user's home.
+     * @principle Inherits ownership from the parent user path. Validates that the `homeId` in the data matches the `homeId` in the path.
+     */
+    match /users/{userId}/homes/{homeId}/appliances/{applianceId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.homeId == homeId;
+      allow update: if isExistingOwner(userId) && request.resource.data.homeId == resource.data.homeId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secures maintenance task documents, which belong to a home.
+     * @path /users/{userId}/homes/{homeId}/maintenanceTasks/{taskId}
+     * @allow (update) The user with id `userId` updating a maintenance task for one of their homes.
+     * @deny (delete) A different user attempting to delete a maintenance task they do not own.
+     * @principle Inherits ownership from the parent user path. Validates that the `homeId` in the data matches the `homeId` in the path.
+     */
+    match /users/{userId}/homes/{homeId}/maintenanceTasks/{taskId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.homeId == homeId;
+      allow update: if isExistingOwner(userId) && request.resource.data.homeId == resource.data.homeId;
+      allow delete: if isExistingOwner(userId);
+    }
+    
+    // ------------------------------------------------------------------
+    // Public Content Rules
+    // ------------------------------------------------------------------
+
+    /**
+     * @description Manages globally accessible resource articles.
+     * @path /resourceArticles/{resourceArticleId}
+     * @allow (get, list) Any user, including unauthenticated users, reading resource articles.
+     * @deny (create, update, delete) Any user attempting to write to this collection.
+     * @principle This collection is for public consumption (read-only). Writes are disabled until an admin role is implemented.
+     */
+    match /resourceArticles/{resourceArticleId} {
+      allow get: if true;
+      allow list: if true;
+      // CRITICAL: Cannot implement owner-only writes. The 'ResourceArticle' entity is missing an 'ownerId' or 'authorId' field.
+      allow create: if false; // TODO: Add admin validation once an admin system is implemented.
+      allow update: if false; // TODO: Add admin or owner validation once the schema is updated with an ownership field.
+      allow delete: if false; // TODO: Add admin or owner validation once the schema is updated with an ownership field.
+    }
+  }
+}

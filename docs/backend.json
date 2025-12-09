@@ -1,0 +1,340 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the HomeHub application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "User's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "User's last name."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "User's phone number."
+        },
+        "createdDate": {
+          "type": "string",
+          "description": "Timestamp indicating when the user account was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "firstName",
+        "lastName",
+        "createdDate"
+      ]
+    },
+    "Home": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Home",
+      "type": "object",
+      "description": "Represents a home property owned or managed by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the home entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Home)"
+        },
+        "address": {
+          "type": "string",
+          "description": "Street address of the home."
+        },
+        "city": {
+          "type": "string",
+          "description": "City where the home is located."
+        },
+        "state": {
+          "type": "string",
+          "description": "State where the home is located."
+        },
+        "zipCode": {
+          "type": "string",
+          "description": "Zip code of the home."
+        },
+        "yearBuilt": {
+          "type": "number",
+          "description": "Year the home was built."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "address",
+        "city",
+        "state",
+        "zipCode",
+        "yearBuilt"
+      ]
+    },
+    "Appliance": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Appliance",
+      "type": "object",
+      "description": "Represents an appliance within a home.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the appliance entity."
+        },
+        "homeId": {
+          "type": "string",
+          "description": "Reference to Home. (Relationship: Home 1:N Appliance)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the appliance (e.g., Refrigerator, Oven)."
+        },
+        "brand": {
+          "type": "string",
+          "description": "Brand of the appliance."
+        },
+        "model": {
+          "type": "string",
+          "description": "Model number of the appliance."
+        },
+        "purchaseDate": {
+          "type": "string",
+          "description": "Date the appliance was purchased.",
+          "format": "date-time"
+        },
+        "warrantyExpiration": {
+          "type": "string",
+          "description": "Date the appliance warranty expires.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "homeId",
+        "name",
+        "brand",
+        "model",
+        "purchaseDate"
+      ]
+    },
+    "MaintenanceTask": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MaintenanceTask",
+      "type": "object",
+      "description": "Represents a maintenance task for a home or appliance.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the maintenance task entity."
+        },
+        "homeId": {
+          "type": "string",
+          "description": "Reference to Home. (Relationship: Home 1:N MaintenanceTask)"
+        },
+        "applianceId": {
+          "type": "string",
+          "description": "Reference to Appliance. (Relationship: Appliance 1:N MaintenanceTask). Can be null if task applies to the entire home."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the maintenance task."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the maintenance task."
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "Date the maintenance task is due.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the maintenance task (e.g., To Do, In Progress, Completed)."
+        },
+        "priority": {
+          "type": "string",
+          "description": "Priority of the maintenance task (e.g., High, Medium, Low)."
+        },
+        "resourceArticleIds": {
+          "type": "array",
+          "description": "References to ResourceArticles. (Relationship: MaintenanceTask N:N ResourceArticle)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "homeId",
+        "title",
+        "description",
+        "dueDate",
+        "status",
+        "priority"
+      ]
+    },
+    "ResourceArticle": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ResourceArticle",
+      "type": "object",
+      "description": "Represents a resource article or guide related to home maintenance.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the resource article entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the resource article."
+        },
+        "url": {
+          "type": "string",
+          "description": "URL of the resource article.",
+          "format": "uri"
+        },
+        "description": {
+          "type": "string",
+          "description": "Brief description of the resource article."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category of the resource article (e.g., Plumbing, Electrical)."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "url",
+        "description",
+        "category"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles.  Authorization is based on path ownership: a user can only access their own profile.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/homes/{homeId}",
+        "definition": {
+          "entityName": "Home",
+          "schema": {
+            "$ref": "#/backend/entities/Home"
+          },
+          "description": "Stores home documents owned by a specific user.  Authorization Independence achieved because access is granted based on the user ID segment in the path.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "homeId",
+              "description": "The unique identifier of the home."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/homes/{homeId}/appliances/{applianceId}",
+        "definition": {
+          "entityName": "Appliance",
+          "schema": {
+            "$ref": "#/backend/entities/Appliance"
+          },
+          "description": "Stores appliance documents associated with a specific home.  Authorization is implicitly inherited from the parent home and user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "homeId",
+              "description": "The unique identifier of the home."
+            },
+            {
+              "name": "applianceId",
+              "description": "The unique identifier of the appliance."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/homes/{homeId}/maintenanceTasks/{taskId}",
+        "definition": {
+          "entityName": "MaintenanceTask",
+          "schema": {
+            "$ref": "#/backend/entities/MaintenanceTask"
+          },
+          "description": "Stores maintenance tasks associated with a specific home. Authorization is implicitly inherited from the parent home and user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "homeId",
+              "description": "The unique identifier of the home."
+            },
+            {
+              "name": "taskId",
+              "description": "The unique identifier of the maintenance task."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/resourceArticles/{resourceArticleId}",
+        "definition": {
+          "entityName": "ResourceArticle",
+          "schema": {
+            "$ref": "#/backend/entities/ResourceArticle"
+          },
+          "description": "Stores resource articles. These are globally accessible, but security rules should restrict write access to authorized users.",
+          "params": [
+            {
+              "name": "resourceArticleId",
+              "description": "The unique identifier of the resource article."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to ensure security, scalability, and ease of debugging, adhering to the core design principles of Authorization Independence, Clarity of Intent, DBAC (Database-Based Access Control), and QAPs (Rules are not Filters). Authorization Independence is achieved through denormalization, specifically by including relevant user roles or memberships directly within the documents requiring authorization checks, avoiding the need for `get()` calls in security rules. This supports atomic operations and simplifies debugging. Structural Segregation ensures that each collection has a homogeneous security posture, and Access Modeling standardizes authorization patterns using path-based ownership and membership maps. Data Clarity is promoted through explicit state modeling with dedicated `status` fields and consistent naming conventions.\n\nSpecifically:\n\n*   `/users/{userId}`: Stores user profiles. Authorization is based on path ownership, where only the user can access their own profile.\n*   `/users/{userId}/homes/{homeId}`: Stores home documents owned by a specific user. The path inherently establishes ownership, eliminating the need for complex authorization logic. Authorization Independence achieved because access is granted based on the user ID segment in the path.\n*   `/users/{userId}/homes/{homeId}/appliances/{applianceId}`: Stores appliance documents associated with a specific home. The structure mirrors the home structure and appliance documents inherit the context of the parent home and user.\n*   `/users/{userId}/homes/{homeId}/maintenanceTasks/{taskId}`: Stores maintenance tasks associated with a specific home. Like appliances, these tasks are nested under the home and user to maintain ownership context.\n*   `/resourceArticles/{resourceArticleId}`: Stores resource articles. These are globally accessible, but you might later want to add categories or tags to them. Security rules here should allow public read access but restrict write access to authorized users (e.g., admins).\n\nThe structure supports QAPs because list operations can be secured based on the path. For example, listing homes under `/users/{userId}/homes` is inherently secure, as the rules can ensure that only the authenticated user can access homes under their user ID."
+  }
+}
