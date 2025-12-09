@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -14,8 +15,8 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth, useFirestore, addDocumentNonBlocking } from "@/firebase";
-import { collection } from "firebase/firestore";
+import { useAuth, useFirestore, setDocumentNonBlocking } from "@/firebase";
+import { collection, doc } from "firebase/firestore";
 
 
 const formSchema = z.object({
@@ -34,7 +35,7 @@ const formSchema = z.object({
 
 export function AddHomeForm({onSave}: {onSave?: () => void}) {
   const { toast } = useToast();
-  const auth = useAuth();
+  const { user } = useAuth();
   const firestore = useFirestore();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -51,7 +52,7 @@ export function AddHomeForm({onSave}: {onSave?: () => void}) {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!auth.currentUser) {
+    if (!user || !firestore) {
        toast({
         variant: "destructive",
         title: "Error",
@@ -60,16 +61,17 @@ export function AddHomeForm({onSave}: {onSave?: () => void}) {
       return;
     }
 
+    const homesCollection = collection(firestore, `users/${user.uid}/homes`);
+    const newHomeRef = doc(homesCollection);
+    const newHomeId = newHomeRef.id;
+
     const homeData = {
       ...values,
-      userId: auth.currentUser.uid,
-      // In a real app, you might want to generate a better ID
-      id: `home-${Date.now()}` 
+      id: newHomeId,
+      userId: user.uid,
     };
 
-    const homesCollection = collection(firestore, `users/${auth.currentUser.uid}/homes`);
-    
-    addDocumentNonBlocking(homesCollection, homeData);
+    setDocumentNonBlocking(newHomeRef, homeData, {});
     
     toast({
       title: "Home Added",

@@ -28,8 +28,8 @@ import { cn } from "@/lib/utils";
 import { CalendarIcon } from "lucide-react";
 import { Calendar } from "./ui/calendar";
 import { format } from "date-fns";
-import { useAuth, useFirestore, useCollection, addDocumentNonBlocking, useMemoFirebase } from "@/firebase";
-import { collection } from "firebase/firestore";
+import { useAuth, useFirestore, useCollection, setDocumentNonBlocking, useMemoFirebase } from "@/firebase";
+import { collection, doc } from "firebase/firestore";
 import type { Home } from "@/types";
 import { Skeleton } from "./ui/skeleton";
 
@@ -68,7 +68,7 @@ export function AddTaskForm({ onSave }: { onSave?: () => void }) {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-     if (!user) {
+     if (!user || !firestore) {
        toast({
         variant: "destructive",
         title: "Error",
@@ -78,13 +78,16 @@ export function AddTaskForm({ onSave }: { onSave?: () => void }) {
     }
     
     const tasksCollection = collection(firestore, `users/${user.uid}/homes/${values.homeId}/maintenanceTasks`);
-    
-    addDocumentNonBlocking(tasksCollection, {
+    const newTaskRef = doc(tasksCollection);
+    const newTaskId = newTaskRef.id;
+
+    setDocumentNonBlocking(newTaskRef, {
       ...values,
+      id: newTaskId,
       userId: user.uid,
       dueDate: format(values.dueDate, 'yyyy-MM-dd'),
       completed: false,
-    });
+    }, {});
 
     toast({
       title: "Task Added",
