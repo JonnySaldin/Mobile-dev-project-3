@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -36,13 +37,13 @@ export default function TasksPage() {
     const firestore = useFirestore();
 
     const allTasksQuery = useMemoFirebase(
-      () => user ? query(collectionGroup(firestore, 'maintenanceTasks'), where('userId', '==', user.uid)) : null,
+      () => user && firestore ? query(collectionGroup(firestore, 'maintenanceTasks'), where('userId', '==', user.uid)) : null,
       [user, firestore]
     );
     const { data: allTasks, isLoading: isLoadingTasks } = useCollection<MaintenanceTask>(allTasksQuery);
 
     const homesQuery = useMemoFirebase(
-      () => user ? collection(firestore, `users/${user.uid}/homes`) : null,
+      () => user && firestore ? collection(firestore, `users/${user.uid}/homes`) : null,
       [user, firestore]
     );
     const { data: homes, isLoading: isLoadingHomes } = useCollection<Home>(homesQuery);

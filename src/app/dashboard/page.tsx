@@ -53,7 +53,7 @@ export default function Dashboard() {
   const firestore = useFirestore();
 
   const allTasksQuery = useMemoFirebase(
-    () => user ? query(collectionGroup(firestore, 'maintenanceTasks'), where('userId', '==', user.uid)) : null,
+    () => user && firestore ? query(collectionGroup(firestore, 'maintenanceTasks'), where('userId', '==', user.uid)) : null,
     [user, firestore]
   );
   const { data: allTasks, isLoading: isLoadingTasks } = useCollection<MaintenanceTask>(allTasksQuery);
