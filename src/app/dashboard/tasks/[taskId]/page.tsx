@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { isBefore, parseISO } from "date-fns";
 import {
   ArrowLeft,
   Edit,
@@ -10,12 +9,9 @@ import {
   Home,
   Wrench,
   BookOpen,
-  AlertTriangle,
-  Clock,
 } from "lucide-react";
 
 import { tasks, homes, appliances, articles } from "@/lib/data";
-import type { MaintenanceTask } from "@/types";
 import {
   Card,
   CardContent,
@@ -25,6 +21,8 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { TaskStatusBadge } from "@/components/ui/task-status-badge";
+
 
 export default function TaskDetailPage({
   params,
@@ -49,28 +47,6 @@ export default function TaskDetailPage({
     )
     .slice(0, 2);
 
-  const now = new Date();
-  const getStatus = (task: MaintenanceTask) => {
-    if (task.completed)
-      return {
-        text: "Done",
-        variant: "default" as const,
-        icon: <CheckCircle className="mr-2 h-4 w-4" />,
-      };
-    if (isBefore(parseISO(task.dueDate), now))
-      return {
-        text: "Overdue",
-        variant: "destructive" as const,
-        icon: <AlertTriangle className="mr-2 h-4 w-4" />,
-      };
-    return {
-      text: "Upcoming",
-      variant: "outline" as const,
-      icon: <Clock className="mr-2 h-4 w-4" />,
-    };
-  };
-
-  const status = getStatus(task);
   const dueDate = new Date(task.dueDate);
 
   return (
@@ -143,10 +119,7 @@ export default function TaskDetailPage({
                 </div>
                 <div>
                   <h3 className="font-semibold mb-2">Status</h3>
-                  <Badge variant={status.variant} className="flex items-center w-fit">
-                    {status.icon}
-                    {status.text}
-                  </Badge>
+                  <TaskStatusBadge task={task} showIcon={true} />
                 </div>
                 <div>
                   <h3 className="font-semibold mb-2">Category</h3>
