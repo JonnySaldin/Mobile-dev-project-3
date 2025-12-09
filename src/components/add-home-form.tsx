@@ -14,6 +14,9 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth, useFirestore, addDocumentNonBlocking } from "@/firebase";
+import { collection } from "firebase/firestore";
+
 
 const formSchema = z.object({
   name: z.string().min(2, {
@@ -22,29 +25,59 @@ const formSchema = z.object({
   address: z.string().min(5, {
     message: "Address must be at least 5 characters.",
   }),
+  city: z.string().min(2, "City is required."),
+  state: z.string().min(2, "State is required."),
+  zipCode: z.string().min(5, "Zip code is required."),
   yearBuilt: z.coerce.number().int().min(1800).max(new Date().getFullYear()),
   squareFootage: z.coerce.number().int().positive(),
 });
 
-export function AddHomeForm() {
+export function AddHomeForm({onSave}: {onSave?: () => void}) {
   const { toast } = useToast();
+  const auth = useAuth();
+  const firestore = useFirestore();
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: "",
       address: "",
+      city: "",
+      state: "",
+      zipCode: "",
       yearBuilt: new Date().getFullYear(),
       squareFootage: 1500,
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
-    // Here you would typically call a server action or API to save the data
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!auth.currentUser) {
+       toast({
+        variant: "destructive",
+        title: "Error",
+        description: "You must be logged in to add a home.",
+      });
+      return;
+    }
+
+    const homeData = {
+      ...values,
+      userId: auth.currentUser.uid,
+      // In a real app, you might want to generate a better ID
+      id: `home-${Date.now()}` 
+    };
+
+    const homesCollection = collection(firestore, `users/${auth.currentUser.uid}/homes`);
+    
+    addDocumentNonBlocking(homesCollection, homeData);
+    
     toast({
-      title: "Home Added (Simulated)",
-      description: "The new home has been added to your list.",
+      title: "Home Added",
+      description: `${values.name} has been added to your list.`,
     });
+
+    onSave?.();
+    form.reset();
   }
 
   return (
@@ -70,12 +103,53 @@ export function AddHomeForm() {
             <FormItem>
               <FormLabel>Address</FormLabel>
               <FormControl>
-                <Input placeholder="123 Maple Street, Anytown, USA" {...field} />
+                <Input placeholder="123 Maple Street" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
+        <div className="grid grid-cols-3 gap-4">
+           <FormField
+            control={form.control}
+            name="city"
+            render={({ field }) => (
+              <FormItem className="col-span-2">
+                <FormLabel>City</FormLabel>
+                <FormControl>
+                  <Input placeholder="Anytown" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+           <FormField
+            control={form.control}
+            name="state"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>State</FormLabel>
+                <FormControl>
+                  <Input placeholder="CA" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+         <FormField
+            control={form.control}
+            name="zipCode"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Zip Code</FormLabel>
+                <FormControl>
+                  <Input placeholder="12345" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
         <div className="grid grid-cols-2 gap-4">
           <FormField
             control={form.control}

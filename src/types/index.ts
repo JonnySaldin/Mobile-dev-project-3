@@ -10,6 +10,9 @@ export interface Home {
   userId: string;
   name: string;
   address: string;
+  city: string;
+  state: string;
+  zipCode: string;
   yearBuilt: number;
   squareFootage: number;
   imageUrl?: string;
@@ -24,7 +27,7 @@ export interface Appliance {
   brand: string;
   model: string;
   purchaseDate: string; 
-  warrantyExpiryDate: string;
+  warrantyExpiryDate?: string;
   imageUrl?: string;
   imageHint?: string;
 }

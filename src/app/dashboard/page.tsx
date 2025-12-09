@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -40,26 +41,37 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-import { users, tasks as allTasks } from "@/lib/data";
 import { isAfter, isBefore, parseISO } from "date-fns";
 import { GenerateTasksForm } from "@/components/generate-tasks-form";
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collectionGroup } from "firebase/firestore";
+import type { MaintenanceTask } from "@/types";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Dashboard() {
-  const user = users[0];
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const allTasksQuery = useMemoFirebase(
+    () => user ? collectionGroup(firestore, 'maintenanceTasks') : null,
+    [user, firestore]
+  );
+  const { data: allTasks, isLoading: isLoadingTasks } = useCollection<MaintenanceTask>(allTasksQuery);
+
   const now = new Date();
 
   const upcomingTasks = allTasks
-    .filter(
+    ?.filter(
       (task) => !task.completed && isAfter(parseISO(task.dueDate), now)
     )
-    .slice(0, 5);
+    .slice(0, 5) || [];
 
-  const overdueTasks = allTasks.filter(
+  const overdueTasks = allTasks?.filter(
     (task) => !task.completed && isBefore(parseISO(task.dueDate), now)
-  );
+  ) || [];
   
-  const totalTasks = allTasks.length;
-  const completedTasks = allTasks.filter(task => task.completed).length;
+  const totalTasks = allTasks?.length || 0;
+  const completedTasks = allTasks?.filter(task => task.completed).length || 0;
 
 
   return (
@@ -67,7 +79,7 @@ export default function Dashboard() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight font-headline">
-            Welcome back, {user.name.split(" ")[0]}!
+            Welcome back, {user?.displayName?.split(" ")[0] || 'User'}!
           </h1>
           <p className="text-muted-foreground">
             Here&apos;s a quick look at your home&apos;s health.
@@ -103,7 +115,7 @@ export default function Dashboard() {
             <AlertTriangle className="h-4 w-4 text-destructive" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-destructive">{overdueTasks.length}</div>
+            {isLoadingTasks ? <Skeleton className="h-7 w-10"/> : <div className="text-2xl font-bold text-destructive">{overdueTasks.length}</div>}
             <p className="text-xs text-muted-foreground">
               Require immediate attention
             </p>
@@ -117,7 +129,7 @@ export default function Dashboard() {
             <Clock className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{upcomingTasks.length}</div>
+            {isLoadingTasks ? <Skeleton className="h-7 w-10"/> : <div className="text-2xl font-bold">{upcomingTasks.length}</div> }
             <p className="text-xs text-muted-foreground">
               Due in the next 30 days
             </p>
@@ -129,7 +141,7 @@ export default function Dashboard() {
             <CheckCircle2 className="h-4 w-4 text-green-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{`+${((completedTasks / totalTasks) * 100).toFixed(0)}%`}</div>
+            {isLoadingTasks ? <Skeleton className="h-7 w-16"/> : <div className="text-2xl font-bold">{totalTasks > 0 ? `+${((completedTasks / totalTasks) * 100).toFixed(0)}%` : 'N/A'}</div> }
             <p className="text-xs text-muted-foreground">
               {completedTasks} of {totalTasks} tasks completed
             </p>
@@ -167,6 +179,13 @@ export default function Dashboard() {
             </Button>
           </CardHeader>
           <CardContent>
+            {isLoadingTasks ? (
+                <div>
+                    <Skeleton className="h-8 w-full mb-2" />
+                    <Skeleton className="h-8 w-full mb-2" />
+                    <Skeleton className="h-8 w-full" />
+                </div>
+            ) : (
             <Table>
               <TableHeader>
                 <TableRow>
@@ -205,6 +224,7 @@ export default function Dashboard() {
                 ))}
               </TableBody>
             </Table>
+            )}
           </CardContent>
         </Card>
         
@@ -218,8 +238,8 @@ export default function Dashboard() {
             <CardContent className="grid gap-4">
             <div className=" flex items-center gap-4">
               <Avatar className="hidden h-9 w-9 sm:flex">
-                <AvatarImage src={user.avatarUrl} alt="Avatar" />
-                <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                <AvatarImage src={user?.photoURL || undefined} alt="Avatar" />
+                <AvatarFallback>{user?.displayName?.charAt(0) || 'U'}</AvatarFallback>
               </Avatar>
               <div className="grid gap-1">
                 <p className="text-sm font-medium leading-none">

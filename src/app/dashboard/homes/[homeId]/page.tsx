@@ -1,3 +1,5 @@
+'use client';
+
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import {
@@ -21,22 +23,50 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
-import { homes, appliances as allAppliances } from "@/lib/data";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
 import { isAfter, parseISO } from "date-fns";
+import { useAuth, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
+import { doc, collection } from "firebase/firestore";
+import type { Home, Appliance } from "@/types";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function HomeDetailPage({
   params,
 }: {
   params: { homeId: string };
 }) {
-  const home = homes.find((h) => h.id === params.homeId);
-  const appliances = allAppliances.filter((a) => a.homeId === params.homeId);
+  const { user } = useAuth();
+  const firestore = useFirestore();
+
+  const homeRef = useMemoFirebase(
+    () => user ? doc(firestore, `users/${user.uid}/homes`, params.homeId) : null,
+    [user, firestore, params.homeId]
+  );
+  const { data: home, isLoading: isLoadingHome } = useDoc<Home>(homeRef);
+
+  const appliancesQuery = useMemoFirebase(
+    () => user ? collection(firestore, `users/${user.uid}/homes/${params.homeId}/appliances`) : null,
+    [user, firestore, params.homeId]
+  );
+  const { data: appliances, isLoading: isLoadingAppliances } = useCollection<Appliance>(appliancesQuery);
+  
+  if (isLoadingHome) {
+    return (
+        <div className="space-y-4">
+            <Skeleton className="h-10 w-1/2" />
+            <Skeleton className="h-8 w-1/4" />
+            <Card>
+                <CardHeader><Skeleton className="h-6 w-1/3" /></CardHeader>
+                <CardContent><Skeleton className="h-64 w-full" /></CardContent>
+            </Card>
+        </div>
+    );
+  }
 
   if (!home) {
-    notFound();
+    return notFound();
   }
 
   const now = new Date();
@@ -92,6 +122,30 @@ export default function HomeDetailPage({
             </Button>
           </CardHeader>
           <CardContent>
+            {isLoadingAppliances ? (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="hidden w-[100px] sm:table-cell">Image</TableHead>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead className="hidden md:table-cell">Brand</TableHead>
+                    <TableHead className="hidden md:table-cell">Warranty</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {[...Array(3)].map((_, i) => (
+                    <TableRow key={i}>
+                      <TableCell className="hidden sm:table-cell"><Skeleton className="h-16 w-16 rounded-md" /></TableCell>
+                      <TableCell><Skeleton className="h-5 w-32" /></TableCell>
+                      <TableCell><Skeleton className="h-5 w-20" /></TableCell>
+                      <TableCell className="hidden md:table-cell"><Skeleton className="h-5 w-24" /></TableCell>
+                      <TableCell className="hidden md:table-cell"><Skeleton className="h-5 w-28" /></TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            ) : (
             <Table>
               <TableHeader>
                 <TableRow>
@@ -105,8 +159,8 @@ export default function HomeDetailPage({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {appliances.map((appliance) => {
-                  const warrantyActive = isAfter(parseISO(appliance.warrantyExpiryDate), now);
+                {appliances?.map((appliance) => {
+                  const warrantyActive = appliance.warrantyExpiryDate && isAfter(parseISO(appliance.warrantyExpiryDate), now);
                   return (
                     <TableRow key={appliance.id}>
                       <TableCell className="hidden sm:table-cell">
@@ -127,10 +181,14 @@ export default function HomeDetailPage({
                       </TableCell>
                       <TableCell className="hidden md:table-cell">{appliance.brand}</TableCell>
                       <TableCell className="hidden md:table-cell">
-                        {warrantyActive ? (
-                            <Badge variant="secondary">Active until {new Date(appliance.warrantyExpiryDate).toLocaleDateString()}</Badge>
+                        {appliance.warrantyExpiryDate ? (
+                            warrantyActive ? (
+                                <Badge variant="secondary">Active until {new Date(appliance.warrantyExpiryDate).toLocaleDateString()}</Badge>
+                            ) : (
+                                <Badge variant="destructive">Expired</Badge>
+                            )
                         ) : (
-                            <Badge variant="destructive">Expired</Badge>
+                           <Badge variant="outline">N/A</Badge>
                         )}
                       </TableCell>
                     </TableRow>
@@ -138,6 +196,7 @@ export default function HomeDetailPage({
                 })}
               </TableBody>
             </Table>
+            )}
           </CardContent>
         </Card>
       </TabsContent>

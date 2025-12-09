@@ -1,3 +1,5 @@
+'use client';
+
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -5,6 +7,7 @@ import {
   Home,
   Menu,
   Search,
+  Loader2,
 } from "lucide-react";
 
 import {
@@ -12,13 +15,6 @@ import {
   SettingsNav,
 } from "@/components/dashboard-nav";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,14 +25,28 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { users } from "@/lib/data";
+import { useUser, useAuth, initiateAnonymousSignIn } from "@/firebase";
+import { useEffect } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const user = users[0];
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      initiateAnonymousSignIn(auth);
+    }
+  }, [user, isUserLoading, auth]);
+
+  const getInitials = (name?: string | null) => {
+    if (!name) return "";
+    return name.split(' ').map(n => n[0]).join('');
+  }
 
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
@@ -108,32 +118,40 @@ export default function DashboardLayout({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="secondary" size="icon" className="rounded-full">
-                {user.avatarUrl ? (
+                {isUserLoading ? (
+                    <Skeleton className="h-9 w-9 rounded-full" />
+                ) : user?.photoURL ? (
                   <Image
-                    src={user.avatarUrl}
-                    alt={user.name}
+                    src={user.photoURL}
+                    alt={user.displayName || 'User Avatar'}
                     width={36}
                     height={36}
                     className="rounded-full"
                   />
                 ) : (
-                  <span>{user.name.charAt(0)}</span>
+                  <span>{getInitials(user?.displayName) || '??'}</span>
                 )}
                 <span className="sr-only">Toggle user menu</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>My Account</DropdownMenuLabel>
+              <DropdownMenuLabel>{user?.email || 'My Account'}</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem>Settings</DropdownMenuItem>
               <DropdownMenuItem>Support</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Logout</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => auth.signOut()}>Logout</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </header>
         <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 bg-background">
-          {children}
+          {isUserLoading ? (
+            <div className="flex-1 flex items-center justify-center">
+              <Loader2 className="h-10 w-10 animate-spin text-primary" />
+            </div>
+          ) : (
+             children
+          )}
         </main>
       </div>
     </div>

@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -23,12 +22,15 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { homes } from "@/lib/data";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { cn } from "@/lib/utils";
 import { CalendarIcon } from "lucide-react";
 import { Calendar } from "./ui/calendar";
 import { format } from "date-fns";
+import { useAuth, useFirestore, useCollection, addDocumentNonBlocking, useMemoFirebase } from "@/firebase";
+import { collection } from "firebase/firestore";
+import type { Home } from "@/types";
+import { Skeleton } from "./ui/skeleton";
 
 const formSchema = z.object({
   taskName: z.string().min(3, "Task name is too short."),
@@ -36,10 +38,20 @@ const formSchema = z.object({
   homeId: z.string({ required_error: "Please select a home." }),
   priority: z.enum(["Low", "Medium", "High"]),
   dueDate: z.date(),
+  category: z.string().min(2, "Category is required."),
 });
 
-export function AddTaskForm() {
+export function AddTaskForm({ onSave }: { onSave?: () => void }) {
   const { toast } = useToast();
+  const auth = useAuth();
+  const firestore = useFirestore();
+  
+  const homesQuery = useMemoFirebase(
+    () => auth.currentUser ? collection(firestore, `users/${auth.currentUser.uid}/homes`) : null,
+    [auth.currentUser, firestore]
+  );
+  const { data: homes, isLoading: isLoadingHomes } = useCollection<Home>(homesQuery);
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -47,16 +59,35 @@ export function AddTaskForm() {
       taskDescription: "",
       priority: "Medium",
       dueDate: new Date(),
+      category: "General",
     },
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
-    // Here you would typically call a server action or API to save the data
+     if (!auth.currentUser) {
+       toast({
+        variant: "destructive",
+        title: "Error",
+        description: "You must be logged in to add a task.",
+      });
+      return;
+    }
+    
+    const tasksCollection = collection(firestore, `users/${auth.currentUser.uid}/homes/${values.homeId}/maintenanceTasks`);
+    
+    addDocumentNonBlocking(tasksCollection, {
+      ...values,
+      dueDate: format(values.dueDate, 'yyyy-MM-dd'),
+      completed: false,
+    });
+
     toast({
-      title: "Task Added (Simulated)",
+      title: "Task Added",
       description: "The new task has been added to your list.",
     });
+
+    onSave?.();
+    form.reset();
   }
 
   return (
@@ -94,6 +125,9 @@ export function AddTaskForm() {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Home</FormLabel>
+              {isLoadingHomes ? (
+                <Skeleton className="h-10 w-full" />
+              ) : (
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
@@ -101,11 +135,12 @@ export function AddTaskForm() {
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  {homes.map(home => (
+                  {homes?.map(home => (
                     <SelectItem key={home.id} value={home.id}>{home.name}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
+              )}
               <FormMessage />
             </FormItem>
           )}
@@ -133,7 +168,21 @@ export function AddTaskForm() {
               </FormItem>
             )}
           />
-          <FormField
+           <FormField
+            control={form.control}
+            name="category"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Category</FormLabel>
+                <FormControl>
+                    <Input placeholder="e.g., Plumbing" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+         <FormField
             control={form.control}
             name="dueDate"
             render={({ field }) => (
@@ -163,9 +212,6 @@ export function AddTaskForm() {
                       mode="single"
                       selected={field.value}
                       onSelect={field.onChange}
-                      disabled={(date) =>
-                        date < new Date() || date < new Date("1900-01-01")
-                      }
                       initialFocus
                     />
                   </PopoverContent>
@@ -174,7 +220,6 @@ export function AddTaskForm() {
               </FormItem>
             )}
         />
-        </div>
         <Button type="submit" className="w-full">Save Task</Button>
       </form>
     </Form>

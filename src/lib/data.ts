@@ -4,6 +4,9 @@ import { placeholderImages as imagePlaceholders } from './placeholder-images.jso
 
 const placeholderImages = imagePlaceholders;
 
+// This mock data is now only used for fallback or components not yet migrated.
+// Most components should fetch data from Firestore.
+
 export const users: User[] = [
   {
     id: 'user-1',
@@ -13,123 +16,10 @@ export const users: User[] = [
   }
 ];
 
-export const homes: Home[] = [
-  {
-    id: 'home-1',
-    userId: 'user-1',
-    name: 'Primary Residence',
-    address: '123 Maple Street, Anytown, USA',
-    yearBuilt: 2005,
-    squareFootage: 2400,
-    imageUrl: placeholderImages.find(p => p.id === 'home-1')?.imageUrl,
-    imageHint: placeholderImages.find(p => p.id === 'home-1')?.imageHint,
-  },
-  {
-    id: 'home-2',
-    userId: 'user-1',
-    name: 'Downtown Condo',
-    address: '456 Oak Avenue, Apt 5B, Anytown, USA',
-    yearBuilt: 2018,
-    squareFootage: 950,
-    imageUrl: placeholderImages.find(p => p.id === 'home-2')?.imageUrl,
-    imageHint: placeholderImages.find(p => p.id === 'home-2')?.imageHint,
-  }
-];
+export const homes: Home[] = [];
+export const appliances: Appliance[] = [];
+export const tasks: MaintenanceTask[] = [];
 
-export const appliances: Appliance[] = [
-  {
-    id: 'app-1',
-    homeId: 'home-1',
-    name: 'Kitchen Refrigerator',
-    type: 'Refrigerator',
-    brand: 'Whirlpool',
-    model: 'WRX735SDHZ',
-    purchaseDate: '2021-05-20',
-    warrantyExpiryDate: '2023-05-20',
-    imageUrl: placeholderImages.find(p => p.id === 'appliance-1')?.imageUrl,
-    imageHint: placeholderImages.find(p => p.id === 'appliance-1')?.imageHint,
-  },
-  {
-    id: 'app-2',
-    homeId: 'home-1',
-    name: 'HVAC System',
-    type: 'HVAC',
-    brand: 'Trane',
-    model: 'XL18i',
-    purchaseDate: '2019-08-15',
-    warrantyExpiryDate: '2029-08-15',
-    imageUrl: placeholderImages.find(p => p.id === 'appliance-3')?.imageUrl,
-    imageHint: placeholderImages.find(p => p.id === 'appliance-3')?.imageHint,
-  },
-  {
-    id: 'app-3',
-    homeId: 'home-2',
-    name: 'Washer/Dryer Combo',
-    type: 'Laundry',
-    brand: 'LG',
-    model: 'WM3998HBA',
-    purchaseDate: '2022-01-10',
-    warrantyExpiryDate: '2025-01-10',
-    imageUrl: placeholderImages.find(p => p.id === 'appliance-2')?.imageUrl,
-    imageHint: placeholderImages.find(p => p.id === 'appliance-2')?.imageHint,
-  }
-];
-
-const today = new Date();
-export const tasks: MaintenanceTask[] = [
-  {
-    id: 'task-1',
-    homeId: 'home-1',
-    applianceId: 'app-2',
-    taskName: 'Replace HVAC Air Filter',
-    taskDescription: 'Remove the old filter from the HVAC unit and replace it with a new one of the same size. Write the date on the new filter.',
-    priority: 'High',
-    dueDate: format(addDays(today, 7), 'yyyy-MM-dd'),
-    completed: false,
-    category: 'HVAC'
-  },
-  {
-    id: 'task-2',
-    homeId: 'home-1',
-    taskName: 'Clean Gutters',
-    taskDescription: 'Remove leaves and debris from all gutters and downspouts. Flush with water to ensure proper flow.',
-    priority: 'Medium',
-    dueDate: format(addDays(today, 14), 'yyyy-MM-dd'),
-    completed: false,
-    category: 'Exterior'
-  },
-  {
-    id: 'task-3',
-    homeId: 'home-1',
-    applianceId: 'app-1',
-    taskName: 'Clean Refrigerator Coils',
-    taskDescription: 'Unplug the refrigerator and use a coil brush or vacuum to clean dust and debris from the condenser coils.',
-    priority: 'Low',
-    dueDate: format(addDays(today, 30), 'yyyy-MM-dd'),
-    completed: false,
-    category: 'Appliances'
-  },
-  {
-    id: 'task-4',
-    homeId: 'home-2',
-    taskName: 'Test Smoke Detectors',
-    taskDescription: 'Press the test button on all smoke and carbon monoxide detectors to ensure they are functioning correctly. Replace batteries if needed.',
-    priority: 'High',
-    dueDate: format(addDays(today, 3), 'yyyy-MM-dd'),
-    completed: true,
-    category: 'Safety'
-  },
-  {
-    id: 'task-5',
-    homeId: 'home-1',
-    taskName: 'Inspect Fire Extinguishers',
-    taskDescription: 'Check the pressure gauge on all fire extinguishers and look for any visible damage. Ensure they are easily accessible.',
-    priority: 'Medium',
-    dueDate: format(subDays(today, 5), 'yyyy-MM-dd'),
-    completed: false,
-    category: 'Safety'
-  }
-];
 
 export const articles: ResourceArticle[] = [
   {

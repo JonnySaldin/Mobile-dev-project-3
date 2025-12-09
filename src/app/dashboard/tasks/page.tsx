@@ -1,3 +1,6 @@
+'use client';
+
+import { useState } from 'react';
 import {
   Card,
   CardContent,
@@ -11,9 +14,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
-import { tasks as allTasks, homes } from "@/lib/data";
 import { isBefore, parseISO } from "date-fns";
-import type { MaintenanceTask } from "@/types";
+import type { MaintenanceTask, Home } from "@/types";
 import {
   Dialog,
   DialogContent,
@@ -24,16 +26,37 @@ import {
 } from "@/components/ui/dialog";
 import { AddTaskForm } from "@/components/add-task-form";
 import { TaskList } from "@/components/task-list";
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collection, collectionGroup } from "firebase/firestore";
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function TasksPage() {
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const { user } = useUser();
+    const firestore = useFirestore();
+
+    const allTasksQuery = useMemoFirebase(
+      () => user ? collectionGroup(firestore, 'maintenanceTasks') : null,
+      [user, firestore]
+    );
+    const { data: allTasks, isLoading: isLoadingTasks } = useCollection<MaintenanceTask>(allTasksQuery);
+
+    const homesQuery = useMemoFirebase(
+      () => user ? collection(firestore, `users/${user.uid}/homes`) : null,
+      [user, firestore]
+    );
+    const { data: homes, isLoading: isLoadingHomes } = useCollection<Home>(homesQuery);
+    
     const now = new Date();
     
     const filteredTasks = {
-      all: allTasks,
-      upcoming: allTasks.filter(t => !t.completed && !isBefore(parseISO(t.dueDate), now)),
-      overdue: allTasks.filter(t => !t.completed && isBefore(parseISO(t.dueDate), now)),
-      done: allTasks.filter(t => t.completed),
+      all: allTasks || [],
+      upcoming: allTasks?.filter(t => !t.completed && !isBefore(parseISO(t.dueDate), now)) || [],
+      overdue: allTasks?.filter(t => !t.completed && isBefore(parseISO(t.dueDate), now)) || [],
+      done: allTasks?.filter(t => t.completed) || [],
     }
+
+    const isLoading = isLoadingTasks || isLoadingHomes;
 
   return (
     <div className="space-y-4">
@@ -45,7 +68,7 @@ export default function TasksPage() {
             </p>
           </div>
           <div className="ml-auto flex items-center gap-2">
-            <Dialog>
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
                 <Button size="sm" className="h-8 gap-1">
                   <PlusCircle className="h-3.5 w-3.5" />
@@ -61,7 +84,7 @@ export default function TasksPage() {
                     Fill in the details for the new maintenance task.
                   </DialogDescription>
                 </DialogHeader>
-                <AddTaskForm />
+                <AddTaskForm onSave={() => setIsDialogOpen(false)} />
               </DialogContent>
             </Dialog>
           </div>
@@ -74,34 +97,41 @@ export default function TasksPage() {
           <TabsTrigger value="overdue">Overdue {filteredTasks.overdue.length > 0 && <Badge variant="destructive" className="ml-2">{filteredTasks.overdue.length}</Badge>}</TabsTrigger>
           <TabsTrigger value="done">Done</TabsTrigger>
         </TabsList>
-        <TabsContent value="all">
-          <Card>
-            <CardContent className="pt-6">
-              <TaskList tasks={filteredTasks.all} homes={homes} />
-            </CardContent>
-          </Card>
-        </TabsContent>
-        <TabsContent value="upcoming">
-          <Card>
-            <CardContent className="pt-6">
-              <TaskList tasks={filteredTasks.upcoming} homes={homes} />
-            </CardContent>
-          </Card>
-        </TabsContent>
-        <TabsContent value="overdue">
-          <Card>
-            <CardContent className="pt-6">
-              <TaskList tasks={filteredTasks.overdue} homes={homes} />
-            </CardContent>
-          </Card>
-        </TabsContent>
-        <TabsContent value="done">
-          <Card>
-            <CardContent className="pt-6">
-              <TaskList tasks={filteredTasks.done} homes={homes} />
-            </CardContent>
-          </Card>
-        </TabsContent>
+        
+        {isLoading ? (
+          <Card><CardContent className="pt-6"><Skeleton className="h-40 w-full" /></CardContent></Card>
+        ) : (
+        <>
+          <TabsContent value="all">
+            <Card>
+              <CardContent className="pt-6">
+                <TaskList tasks={filteredTasks.all} homes={homes || []} />
+              </CardContent>
+            </Card>
+          </TabsContent>
+          <TabsContent value="upcoming">
+            <Card>
+              <CardContent className="pt-6">
+                <TaskList tasks={filteredTasks.upcoming} homes={homes || []} />
+              </CardContent>
+            </Card>
+          </TabsContent>
+          <TabsContent value="overdue">
+            <Card>
+              <CardContent className="pt-6">
+                <TaskList tasks={filteredTasks.overdue} homes={homes || []} />
+              </CardContent>
+            </Card>
+          </TabsContent>
+          <TabsContent value="done">
+            <Card>
+              <CardContent className="pt-6">
+                <TaskList tasks={filteredTasks.done} homes={homes || []} />
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </>
+        )}
       </Tabs>
     </div>
   );
