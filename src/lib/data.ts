@@ -1,69 +1,8 @@
-import type { User, Home, Appliance, MaintenanceTask, ResourceArticle, ImagePlaceholder } from '@/types';
+import type { User, Home, Appliance, MaintenanceTask, ResourceArticle } from '@/types';
 import { subDays, addDays, format } from 'date-fns';
+import { placeholderImages as imagePlaceholders } from './placeholder-images.json';
 
-export const placeholderImages: ImagePlaceholder[] = [
-  {
-    "id": "hero-1",
-    "description": "A bright and modern living room.",
-    "imageUrl": "https://picsum.photos/seed/hero1/600/400",
-    "imageHint": "modern living room"
-  },
-  {
-    "id": "home-1",
-    "description": "A modern suburban house with a two-car garage.",
-    "imageUrl": "https://picsum.photos/seed/home1/400/250",
-    "imageHint": "suburban house"
-  },
-  {
-    "id": "home-2",
-    "description": "A cozy city apartment building exterior.",
-    "imageUrl": "https://picsum.photos/seed/home2/400/250",
-    "imageHint": "apartment building"
-  },
-  {
-    "id": "appliance-1",
-    "description": "A stainless steel refrigerator.",
-    "imageUrl": "https://picsum.photos/seed/fridge/100/100",
-    "imageHint": "refrigerator"
-  },
-  {
-    "id": "appliance-2",
-    "description": "A modern washing machine.",
-    "imageUrl": "https://picsum.photos/seed/washer/100/100",
-    "imageHint": "washing machine"
-  },
-  {
-    "id": "appliance-3",
-    "description": "A central air conditioning unit.",
-    "imageUrl": "https://picsum.photos/seed/acunit/100/100",
-    "imageHint": "air conditioner"
-  },
-  {
-    "id": "resource-1",
-    "description": "A person cleaning air filters.",
-    "imageUrl": "https://picsum.photos/seed/resource1/300/200",
-    "imageHint": "cleaning filter"
-  },
-  {
-    "id": "resource-2",
-    "description": "A set of tools for home repair.",
-    "imageUrl": "https://picsum.photos/seed/resource2/300/200",
-    "imageHint": "repair tools"
-  },
-  {
-    "id": "resource-3",
-    "description": "A person inspecting a water heater.",
-    "imageUrl": "https://picsum.photos/seed/resource3/300/200",
-    "imageHint": "water heater"
-  },
-  {
-    "id": "resource-4",
-    "description": "A lush green lawn.",
-    "imageUrl": "https://picsum.photos/seed/resource4/300/200",
-    "imageHint": "green lawn"
-  }
-];
-
+const placeholderImages = imagePlaceholders;
 
 export const users: User[] = [
   {

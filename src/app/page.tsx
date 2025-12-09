@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ArrowRight, CheckCircle, Home as HomeIcon, Wrench } from 'lucide-react';
-import { placeholderImages } from '@/lib/data';
+import { placeholderImages } from '@/lib/placeholder-images.json';
 
 export default function Home() {
   const heroImage = placeholderImages.find(p => p.id === 'hero-1');

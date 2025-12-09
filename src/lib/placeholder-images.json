@@ -3,13 +3,13 @@
     {
       "id": "hero-1",
       "description": "A bright and modern living room.",
-      "imageUrl": "https://images.unsplash.com/photo-1632829882891-5047ccc421bc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8bW9kZXJuJTIwbGl2aW5nJTIwcm9vbXxlbnwwfHx8fDE3NjUxNzkyNzB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1705321963943-de94bb3f0dd3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxtb2Rlcm4lMjBsaXZpbmclMjByb29tfGVufDB8fHx8MTc2NTE3OTI3MHww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "modern living room"
     },
     {
       "id": "home-1",
       "description": "A modern suburban house with a two-car garage.",
-      "imageUrl": "https://images.unsplash.com/photo-1572120360610-d971b9d7767c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxzdWJ1cmJhbiUyMGhvdXNlfGVufDB8fHx8MTc2NTI1MzU1NXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1598228723793-52759bba239c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxzdWJ1cmJhbiUyMGhvdXNlfGVufDB8fHx8MTc2NTI1MzU1NXww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "suburban house"
     },
     {
@@ -21,25 +21,25 @@
     {
       "id": "appliance-1",
       "description": "A stainless steel refrigerator.",
-      "imageUrl": "https://images.unsplash.com/photo-1721613877687-c9099b698faa?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxyZWZyaWdlcmF0b3J8ZW58MHx8fHwxNzY1MjM0ODAzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1606859191214-25806e8e2423?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxyZWZyaWdlcmF0b3J8ZW58MHx8fHwxNzY1MjM0ODAzfDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "refrigerator"
     },
     {
       "id": "appliance-2",
       "description": "A modern washing machine.",
-      "imageUrl": "https://images.unsplash.com/photo-1626806819282-2c1dc01a5e0c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx3YXNoaW5nJTIwbWFjaGluZXxlbnwwfHx8fDE3NjUyMzQ4MDR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1604335399105-a0c585fd81a1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHx3YXNoaW5nJTIwbWFjaGluZXxlbnwwfHx8fDE3NjUyMzQ4MDR8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "washing machine"
     },
     {
       "id": "appliance-3",
       "description": "A central air conditioning unit.",
-      "imageUrl": "https://images.unsplash.com/photo-1718203862467-c33159fdc504?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhaXIlMjBjb25kaXRpb25lcnxlbnwwfHx8fDE3NjUyMzQ4MDN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1642018929698-8d86f43ffcd5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxhaXIlMjBjb25kaXRpb25lcnxlbnwwfHx8fDE3NjUyMzQ4MDN8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "air conditioner"
     },
     {
       "id": "resource-1",
       "description": "A person cleaning air filters.",
-      "imageUrl": "https://images.unsplash.com/photo-1756575433595-c2f87d10e5f4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxjbGVhbmluZyUyMGZpbHRlcnxlbnwwfHx8fDE3NjUzMDAxMjV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1673297821205-e0575bbc2ab7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxjbGVhbmluZyUyMGZpbHRlcnxlbnwwfHx8fDE3NjUzMDAxMjV8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "cleaning filter"
     },
     {
@@ -51,7 +51,7 @@
     {
       "id": "resource-3",
       "description": "A person inspecting a water heater.",
-      "imageUrl": "https://images.unsplash.com/photo-1615238168577-0970b17e4a5f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHx3YXRlciUyMGhlYXRlcnxlbnwwfHx8fDE3NjUzMDAxMjV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1594233078955-e1f73a02ebb2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHx3YXRlciUyMGhlYXRlcnxlbnwwfHx8fDE3NjUzMDAxMjV8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "water heater"
     },
     {
