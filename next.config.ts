@@ -36,6 +36,15 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  devIndicators: {
+    buildActivity: false,
+  },
+  // TODO: Remove this before deploying to production
+  experimental: {
+    allowedDevOrigins: [
+      'https://6000-firebase-studio-1765298913748.cluster-dwvm25yncracsxpd26rcd5ja3m.cloudworkstations.dev',
+    ],
+  },
 };
 
 export default nextConfig;
