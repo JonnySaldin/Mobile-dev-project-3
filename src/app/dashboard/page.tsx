@@ -49,11 +49,14 @@ import type { MaintenanceTask } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Dashboard() {
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
 
   const allTasksQuery = useMemoFirebase(
-    () => user && firestore ? query(collectionGroup(firestore, 'maintenanceTasks'), where('userId', '==', user.uid)) : null,
+    () => 
+      user && firestore 
+        ? query(collectionGroup(firestore, 'maintenanceTasks'), where('userId', '==', user.uid)) 
+        : null,
     [user, firestore]
   );
   const { data: allTasks, isLoading: isLoadingTasks } = useCollection<MaintenanceTask>(allTasksQuery);
@@ -72,6 +75,8 @@ export default function Dashboard() {
   
   const totalTasks = allTasks?.length || 0;
   const completedTasks = allTasks?.filter(task => task.completed).length || 0;
+  
+  const isLoading = isLoadingTasks || isUserLoading;
 
 
   return (
@@ -115,7 +120,7 @@ export default function Dashboard() {
             <AlertTriangle className="h-4 w-4 text-destructive" />
           </CardHeader>
           <CardContent>
-            {isLoadingTasks ? <Skeleton className="h-7 w-10"/> : <div className="text-2xl font-bold text-destructive">{overdueTasks.length}</div>}
+            {isLoading ? <Skeleton className="h-7 w-10"/> : <div className="text-2xl font-bold text-destructive">{overdueTasks.length}</div>}
             <p className="text-xs text-muted-foreground">
               Require immediate attention
             </p>
@@ -129,7 +134,7 @@ export default function Dashboard() {
             <Clock className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            {isLoadingTasks ? <Skeleton className="h-7 w-10"/> : <div className="text-2xl font-bold">{upcomingTasks.length}</div> }
+            {isLoading ? <Skeleton className="h-7 w-10"/> : <div className="text-2xl font-bold">{upcomingTasks.length}</div> }
             <p className="text-xs text-muted-foreground">
               Due in the next 30 days
             </p>
@@ -141,7 +146,7 @@ export default function Dashboard() {
             <CheckCircle2 className="h-4 w-4 text-green-600" />
           </CardHeader>
           <CardContent>
-            {isLoadingTasks ? <Skeleton className="h-7 w-16"/> : <div className="text-2xl font-bold">{totalTasks > 0 ? `+${((completedTasks / totalTasks) * 100).toFixed(0)}%` : 'N/A'}</div> }
+            {isLoading ? <Skeleton className="h-7 w-16"/> : <div className="text-2xl font-bold">{totalTasks > 0 ? `+${((completedTasks / totalTasks) * 100).toFixed(0)}%` : 'N/A'}</div> }
             <p className="text-xs text-muted-foreground">
               {completedTasks} of {totalTasks} tasks completed
             </p>
@@ -179,7 +184,7 @@ export default function Dashboard() {
             </Button>
           </CardHeader>
           <CardContent>
-            {isLoadingTasks ? (
+            {isLoading ? (
                 <div>
                     <Skeleton className="h-8 w-full mb-2" />
                     <Skeleton className="h-8 w-full mb-2" />
@@ -276,3 +281,5 @@ export default function Dashboard() {
     </>
   );
 }
+
+    

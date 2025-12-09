@@ -33,17 +33,23 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export default function TasksPage() {
     const [isDialogOpen, setIsDialogOpen] = useState(false);
-    const { user } = useUser();
+    const { user, isUserLoading } = useUser();
     const firestore = useFirestore();
 
     const allTasksQuery = useMemoFirebase(
-      () => user && firestore ? query(collectionGroup(firestore, 'maintenanceTasks'), where('userId', '==', user.uid)) : null,
+      () => 
+        user && firestore 
+          ? query(collectionGroup(firestore, 'maintenanceTasks'), where('userId', '==', user.uid)) 
+          : null,
       [user, firestore]
     );
     const { data: allTasks, isLoading: isLoadingTasks } = useCollection<MaintenanceTask>(allTasksQuery);
 
     const homesQuery = useMemoFirebase(
-      () => user && firestore ? collection(firestore, `users/${user.uid}/homes`) : null,
+      () => 
+        user && firestore 
+          ? collection(firestore, `users/${user.uid}/homes`) 
+          : null,
       [user, firestore]
     );
     const { data: homes, isLoading: isLoadingHomes } = useCollection<Home>(homesQuery);
@@ -57,7 +63,7 @@ export default function TasksPage() {
       done: allTasks?.filter(t => t.completed) || [],
     }
 
-    const isLoading = isLoadingTasks || isLoadingHomes;
+    const isLoading = isLoadingTasks || isLoadingHomes || isUserLoading;
 
   return (
     <div className="space-y-4">
@@ -137,3 +143,5 @@ export default function TasksPage() {
     </div>
   );
 }
+
+    
