@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -47,7 +48,10 @@ export function AddTaskForm({ onSave }: { onSave?: () => void }) {
   const firestore = useFirestore();
   
   const homesQuery = useMemoFirebase(
-    () => user ? collection(firestore, `users/${user.uid}/homes`) : null,
+    () => {
+      if (!user || !firestore) return null;
+      return collection(firestore, `users/${user.uid}/homes`);
+    },
     [user, firestore]
   );
   const { data: homes, isLoading: isLoadingHomes } = useCollection<Home>(homesQuery);

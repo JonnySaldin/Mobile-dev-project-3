@@ -1,3 +1,4 @@
+
 'use client';
 
 import Image from "next/image";
@@ -41,13 +42,19 @@ export default function HomeDetailPage({
   const firestore = useFirestore();
 
   const homeRef = useMemoFirebase(
-    () => user ? doc(firestore, `users/${user.uid}/homes`, params.homeId) : null,
+    () => {
+      if (!user || !firestore) return null;
+      return doc(firestore, `users/${user.uid}/homes`, params.homeId);
+    },
     [user, firestore, params.homeId]
   );
   const { data: home, isLoading: isLoadingHome } = useDoc<Home>(homeRef);
 
   const appliancesQuery = useMemoFirebase(
-    () => user ? collection(firestore, `users/${user.uid}/homes/${params.homeId}/appliances`) : null,
+    () => {
+      if (!user || !firestore) return null;
+      return collection(firestore, `users/${user.uid}/homes/${params.homeId}/appliances`);
+    },
     [user, firestore, params.homeId]
   );
   const { data: appliances, isLoading: isLoadingAppliances } = useCollection<Appliance>(appliancesQuery);

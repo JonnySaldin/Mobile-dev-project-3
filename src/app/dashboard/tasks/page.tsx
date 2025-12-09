@@ -37,19 +37,19 @@ export default function TasksPage() {
     const firestore = useFirestore();
 
     const allTasksQuery = useMemoFirebase(
-      () => 
-        user && firestore 
-          ? query(collectionGroup(firestore, 'maintenanceTasks'), where('userId', '==', user.uid)) 
-          : null,
+      () => {
+        if (!user || !firestore) return null;
+        return query(collectionGroup(firestore, 'maintenanceTasks'), where('userId', '==', user.uid));
+      },
       [user, firestore]
     );
     const { data: allTasks, isLoading: isLoadingTasks } = useCollection<MaintenanceTask>(allTasksQuery);
 
     const homesQuery = useMemoFirebase(
-      () => 
-        user && firestore 
-          ? collection(firestore, `users/${user.uid}/homes`) 
-          : null,
+      () => {
+        if (!user || !firestore) return null;
+        return collection(firestore, `users/${user.uid}/homes`);
+      },
       [user, firestore]
     );
     const { data: homes, isLoading: isLoadingHomes } = useCollection<Home>(homesQuery);

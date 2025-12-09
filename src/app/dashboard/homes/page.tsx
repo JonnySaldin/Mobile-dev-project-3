@@ -1,3 +1,4 @@
+
 'use client';
 
 import Image from "next/image";
@@ -12,7 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { PlusCircle, Wrench, Loader2 } from "lucide-react";
+import { PlusCircle, Wrench, Loader2, Home as HomeIcon } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -33,7 +34,10 @@ export default function HomesPage() {
   const firestore = useFirestore();
 
   const homesQuery = useMemoFirebase(
-    () => user ? collection(firestore, `users/${user.uid}/homes`) : null,
+    () => {
+      if (!user || !firestore) return null;
+      return collection(firestore, `users/${user.uid}/homes`);
+    },
     [user, firestore]
   );
   const { data: homes, isLoading } = useCollection<Home>(homesQuery);
@@ -110,7 +114,7 @@ export default function HomesPage() {
                 />
               ) : (
                 <div className="w-full h-48 bg-secondary rounded-t-lg flex items-center justify-center">
-                    <Home className="w-12 h-12 text-muted-foreground" />
+                    <HomeIcon className="w-12 h-12 text-muted-foreground" />
                 </div>
               )}
             </CardHeader>
