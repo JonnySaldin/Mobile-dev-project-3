@@ -43,12 +43,12 @@ const formSchema = z.object({
 
 export function AddTaskForm({ onSave }: { onSave?: () => void }) {
   const { toast } = useToast();
-  const auth = useAuth();
+  const { user } = useAuth();
   const firestore = useFirestore();
   
   const homesQuery = useMemoFirebase(
-    () => auth.currentUser ? collection(firestore, `users/${auth.currentUser.uid}/homes`) : null,
-    [auth.currentUser, firestore]
+    () => user ? collection(firestore, `users/${user.uid}/homes`) : null,
+    [user, firestore]
   );
   const { data: homes, isLoading: isLoadingHomes } = useCollection<Home>(homesQuery);
 
@@ -64,7 +64,7 @@ export function AddTaskForm({ onSave }: { onSave?: () => void }) {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-     if (!auth.currentUser) {
+     if (!user) {
        toast({
         variant: "destructive",
         title: "Error",
@@ -73,10 +73,11 @@ export function AddTaskForm({ onSave }: { onSave?: () => void }) {
       return;
     }
     
-    const tasksCollection = collection(firestore, `users/${auth.currentUser.uid}/homes/${values.homeId}/maintenanceTasks`);
+    const tasksCollection = collection(firestore, `users/${user.uid}/homes/${values.homeId}/maintenanceTasks`);
     
     addDocumentNonBlocking(tasksCollection, {
       ...values,
+      userId: user.uid,
       dueDate: format(values.dueDate, 'yyyy-MM-dd'),
       completed: false,
     });

@@ -35,6 +35,7 @@ export interface Appliance {
 export interface MaintenanceTask {
   id: string;
   homeId: string;
+  userId: string;
   applianceId?: string;
   taskName: string;
   taskDescription: string;

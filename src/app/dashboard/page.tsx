@@ -44,7 +44,7 @@ import {
 import { isAfter, isBefore, parseISO } from "date-fns";
 import { GenerateTasksForm } from "@/components/generate-tasks-form";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collectionGroup } from "firebase/firestore";
+import { collectionGroup, query, where } from "firebase/firestore";
 import type { MaintenanceTask } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -53,7 +53,7 @@ export default function Dashboard() {
   const firestore = useFirestore();
 
   const allTasksQuery = useMemoFirebase(
-    () => user ? collectionGroup(firestore, 'maintenanceTasks') : null,
+    () => user ? query(collectionGroup(firestore, 'maintenanceTasks'), where('userId', '==', user.uid)) : null,
     [user, firestore]
   );
   const { data: allTasks, isLoading: isLoadingTasks } = useCollection<MaintenanceTask>(allTasksQuery);

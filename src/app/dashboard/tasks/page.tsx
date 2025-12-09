@@ -27,7 +27,7 @@ import {
 import { AddTaskForm } from "@/components/add-task-form";
 import { TaskList } from "@/components/task-list";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, collectionGroup } from "firebase/firestore";
+import { collection, collectionGroup, query, where } from "firebase/firestore";
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function TasksPage() {
@@ -36,7 +36,7 @@ export default function TasksPage() {
     const firestore = useFirestore();
 
     const allTasksQuery = useMemoFirebase(
-      () => user ? collectionGroup(firestore, 'maintenanceTasks') : null,
+      () => user ? query(collectionGroup(firestore, 'maintenanceTasks'), where('userId', '==', user.uid)) : null,
       [user, firestore]
     );
     const { data: allTasks, isLoading: isLoadingTasks } = useCollection<MaintenanceTask>(allTasksQuery);
