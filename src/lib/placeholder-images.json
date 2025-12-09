@@ -1,3 +1,64 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-1",
+      "description": "A bright and modern living room.",
+      "imageUrl": "https://images.unsplash.com/photo-1632829882891-5047ccc421bc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8bW9kZXJuJTIwbGl2aW5nJTIwcm9vbXxlbnwwfHx8fDE3NjUxNzkyNzB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "modern living room"
+    },
+    {
+      "id": "home-1",
+      "description": "A modern suburban house with a two-car garage.",
+      "imageUrl": "https://images.unsplash.com/photo-1572120360610-d971b9d7767c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxzdWJ1cmJhbiUyMGhvdXNlfGVufDB8fHx8MTc2NTI1MzU1NXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "suburban house"
+    },
+    {
+      "id": "home-2",
+      "description": "A cozy city apartment building exterior.",
+      "imageUrl": "https://images.unsplash.com/photo-1525953776754-6c4b7ee655ab?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8YXBhcnRtZW50JTIwYnVpbGRpbmd8ZW58MHx8fHwxNzY1MTkzNDY5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "apartment building"
+    },
+    {
+      "id": "appliance-1",
+      "description": "A stainless steel refrigerator.",
+      "imageUrl": "https://images.unsplash.com/photo-1721613877687-c9099b698faa?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxyZWZyaWdlcmF0b3J8ZW58MHx8fHwxNzY1MjM0ODAzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "refrigerator"
+    },
+    {
+      "id": "appliance-2",
+      "description": "A modern washing machine.",
+      "imageUrl": "https://images.unsplash.com/photo-1626806819282-2c1dc01a5e0c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx3YXNoaW5nJTIwbWFjaGluZXxlbnwwfHx8fDE3NjUyMzQ4MDR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "washing machine"
+    },
+    {
+      "id": "appliance-3",
+      "description": "A central air conditioning unit.",
+      "imageUrl": "https://images.unsplash.com/photo-1718203862467-c33159fdc504?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhaXIlMjBjb25kaXRpb25lcnxlbnwwfHx8fDE3NjUyMzQ4MDN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "air conditioner"
+    },
+    {
+      "id": "resource-1",
+      "description": "A person cleaning air filters.",
+      "imageUrl": "https://images.unsplash.com/photo-1756575433595-c2f87d10e5f4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxjbGVhbmluZyUyMGZpbHRlcnxlbnwwfHx8fDE3NjUzMDAxMjV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cleaning filter"
+    },
+    {
+      "id": "resource-2",
+      "description": "A set of tools for home repair.",
+      "imageUrl": "https://images.unsplash.com/photo-1733024155732-193bb846bba1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxyZXBhaXIlMjB0b29sc3xlbnwwfHx8fDE3NjUzMDAxMjV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "repair tools"
+    },
+    {
+      "id": "resource-3",
+      "description": "A person inspecting a water heater.",
+      "imageUrl": "https://images.unsplash.com/photo-1615238168577-0970b17e4a5f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHx3YXRlciUyMGhlYXRlcnxlbnwwfHx8fDE3NjUzMDAxMjV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "water heater"
+    },
+    {
+      "id": "resource-4",
+      "description": "A lush green lawn.",
+      "imageUrl": "https://images.unsplash.com/photo-1707257050715-f99ab3d8abdd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxncmVlbiUyMGxhd258ZW58MHx8fHwxNzY1MzAwMTI1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "green lawn"
+    }
+  ]
 }
