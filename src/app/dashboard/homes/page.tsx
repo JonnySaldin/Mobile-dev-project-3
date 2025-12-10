@@ -2,8 +2,7 @@
 'use client';
 
 import Image from "next/image";
-import Link from "next/link";
-import { useState } from "react";
+import { use, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -40,6 +39,7 @@ import { collection, doc } from "firebase/firestore";
 import type { Home } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
+import { useRouter } from "next/navigation";
 
 export default function HomesPage() {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
@@ -48,7 +48,8 @@ export default function HomesPage() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
-
+  const router = useRouter();
+  
   const homesQuery = useMemoFirebase(
     () => {
       if (!user || !firestore) return null;
@@ -60,15 +61,15 @@ export default function HomesPage() {
   
   const showLoadingState = isLoading || isUserLoading;
 
-  const handleDeleteHome = (homeToDelete: Home) => {
-    if (!user || !firestore || !homeToDelete) return;
-    const homeRef = doc(firestore, `users/${user.uid}/homes`, homeToDelete.id);
+  const handleDeleteHome = () => {
+    if (!user || !firestore || !deletingHome) return;
+    const homeRef = doc(firestore, `users/${user.uid}/homes`, deletingHome.id);
     deleteDocumentNonBlocking(homeRef);
     toast({
       title: "Home Deleted",
-      description: `${homeToDelete.name} has been removed.`,
+      description: `${deletingHome.name} has been removed.`,
     });
-    setDeletingHome(null); // Close the confirmation dialog
+    setDeletingHome(null);
   };
 
   return (
@@ -169,13 +170,13 @@ export default function HomesPage() {
                             <DialogTitle>Edit Home</DialogTitle>
                             <DialogDescription>Update the details for {home.name}.</DialogDescription>
                         </DialogHeader>
-                        <EditHomeForm home={home} onSave={() => setEditingHome(null)} />
+                        {editingHome && <EditHomeForm home={editingHome} onSave={() => setEditingHome(null)} />}
                     </DialogContent>
                 </Dialog>
                 
                 <AlertDialog open={deletingHome?.id === home.id} onOpenChange={(isOpen) => !isOpen && setDeletingHome(null)}>
                     <AlertDialogTrigger asChild>
-                        <Button variant="destructive" onClick={() => setDeletingHome(home)}>
+                        <Button variant="destructive" className="w-full" onClick={() => setDeletingHome(home)}>
                             <Trash2 className="mr-2 h-4 w-4"/> Delete
                         </Button>
                     </AlertDialogTrigger>
@@ -187,8 +188,8 @@ export default function HomesPage() {
                             </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
-                            <AlertDialogCancel onClick={() => setDeletingHome(null)}>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => handleDeleteHome(home)}>Continue</AlertDialogAction>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={handleDeleteHome}>Continue</AlertDialogAction>
                         </AlertDialogFooter>
                     </AlertDialogContent>
                 </AlertDialog>
@@ -199,5 +200,3 @@ export default function HomesPage() {
     </div>
   );
 }
-
-    
