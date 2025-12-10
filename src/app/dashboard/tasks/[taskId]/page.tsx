@@ -31,7 +31,7 @@ import {
   deleteDocumentNonBlocking,
   useCollection,
 } from '@/firebase';
-import { doc, collection } from 'firebase/firestore';
+import { doc, collection, collectionGroup, query, where } from 'firebase/firestore';
 import type { MaintenanceTask, Home as HomeType, Appliance, ResourceArticle } from '@/types';
 import { articles as staticArticles } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -70,9 +70,6 @@ export default function TaskDetailPage({
   const { toast } = useToast();
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
-  // We need to find which home this task belongs to in order to build the path.
-  // This is a bit inefficient. A better data model might have a direct path.
-  // For now, we query all homes to find the parent.
   const homesQuery = useMemoFirebase(
     () => {
       if (!user || !firestore) return null;
@@ -81,42 +78,8 @@ export default function TaskDetailPage({
     [user, firestore]
   );
   const { data: homes, isLoading: isLoadingHomes } = useCollection<HomeType>(homesQuery);
-
-  // Find the home that contains the task by searching through subcollections.
-  // This is not a query, but a client-side search for the path.
-  // In a real app with many homes, we would need a more direct way to find the task.
-  const taskHome = homes?.find(h => {
-    // This is a placeholder, we can't actually query for the task this way client-side.
-    // We will assume the task object fetched below has the homeId.
-    return true;
-  });
-
-  const [taskRef, setTaskRef] = useState<any>(null);
-  const { data: task, isLoading: isLoadingTask, error } = useDoc<MaintenanceTask>(taskRef);
   
-  const { data: home, isLoading: isLoadingHome } = useDoc<HomeType>(useMemoFirebase(() => {
-    if (!user || !firestore || !task) return null;
-    return doc(firestore, `users/${user.uid}/homes`, task.homeId);
-  }, [user, firestore, task]));
-
-  const { data: appliance, isLoading: isLoadingAppliance } = useDoc<Appliance>(useMemoFirebase(() => {
-    if (!user || !firestore || !task || !task.applianceId) return null;
-    return doc(firestore, `users/${user.uid}/homes/${task.homeId}/appliances`, task.applianceId);
-  }, [user, firestore, task]));
-
-
-  // This is very inefficient and won't work correctly without knowing the homeId first.
-  // Let's assume we get the task first, and from the task, we get the homeId.
-  // We need a way to get the task without knowing the home. A collectionGroup query is needed.
-  // But useDoc works on a single doc path. This page is problematic.
-
-  // Let's refactor: We can't get the task without knowing the full path.
-  // The task ID is not globally unique in this structure.
-  // A better approach would be to pass homeId in the URL, or have tasks in a root collection.
-
-  // Given the current structure, this page is not easily implementable with Firestore.
-  // Let's simulate by just fetching all tasks and finding the one. This is NOT scalable.
-   const allTasksQuery = useMemoFirebase(
+  const allTasksQuery = useMemoFirebase(
     () => {
       if (!user || !firestore) return null;
       return query(collectionGroup(firestore, 'maintenanceTasks'), where('userId', '==', user.uid));
@@ -126,8 +89,13 @@ export default function TaskDetailPage({
   const { data: allTasks, isLoading: isLoadingAllTasks } = useCollection<MaintenanceTask>(allTasksQuery);
 
   const foundTask = allTasks?.find(t => t.id === taskId);
+  const foundHome = homes?.find(h => h.id === foundTask?.homeId);
 
-   const foundHome = homes?.find(h => h.id === foundTask?.homeId);
+  const { data: appliance, isLoading: isLoadingAppliance } = useDoc<Appliance>(useMemoFirebase(() => {
+    if (!user || !firestore || !foundTask || !foundTask.applianceId) return null;
+    return doc(firestore, `users/${user.uid}/homes/${foundTask.homeId}/appliances`, foundTask.applianceId);
+  }, [user, firestore, foundTask]));
+
 
   const handleToggleComplete = () => {
     if (!user || !firestore || !foundTask || !foundHome) return;
