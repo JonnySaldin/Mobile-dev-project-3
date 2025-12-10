@@ -3,7 +3,7 @@
 
 import Image from "next/image";
 import { notFound, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, use } from "react";
 import {
   Card,
   CardContent,
@@ -62,7 +62,10 @@ export default function HomeDetailPage({
 }: {
   params: { homeId: string };
 }) {
-  const homeId = params.homeId;
+  // Correctly unwrap params using React.use() to resolve the Next.js warning and ensure homeId is available
+  const resolvedParams = use(params);
+  const homeId = resolvedParams.homeId;
+
   const { user } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
@@ -277,3 +280,5 @@ export default function HomeDetailPage({
     </Tabs>
   );
 }
+
+    
