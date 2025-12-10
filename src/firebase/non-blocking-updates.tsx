@@ -1,3 +1,4 @@
+
 'use client';
     
 import {
@@ -56,7 +57,7 @@ export function addDocumentNonBlocking(colRef: CollectionReference, data: any) {
  * Initiates an updateDoc operation for a document reference.
  * Does NOT await the write operation internally.
  */
-export function updateDocumentNonBlocking(docRef: DocumentReference, data: any) {
+export function updateDocumentNonBlocking(docRef: DocumentReference, data: Partial<any>) {
   updateDoc(docRef, data)
     .catch(error => {
       errorEmitter.emit(
