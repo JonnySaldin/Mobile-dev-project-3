@@ -1,8 +1,9 @@
+
 export interface User {
   id: string;
-  email: string;
-  name: string;
-  avatarUrl?: string;
+  email: string | null;
+  displayName: string | null;
+  photoURL?: string | null;
 }
 
 export interface Home {

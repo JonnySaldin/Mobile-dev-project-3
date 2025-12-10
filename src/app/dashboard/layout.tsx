@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from "next/link";
@@ -11,7 +12,7 @@ import {
   SettingsNav,
 } from "@/components/dashboard-nav";
 
-import { useUser, useAuth } from "@/firebase";
+import { useUser } from "@/firebase";
 import { useEffect, useState } from "react";
 import { DashboardHeader } from "@/components/dashboard-header";
 

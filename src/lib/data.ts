@@ -1,3 +1,4 @@
+
 import type { User, Home, Appliance, MaintenanceTask, ResourceArticle } from '@/types';
 import { subDays, addDays, format } from 'date-fns';
 import { placeholderImages as imagePlaceholders } from './placeholder-images.json';
@@ -11,8 +12,8 @@ export const users: User[] = [
   {
     id: 'user-1',
     email: 'jane.doe@example.com',
-    name: 'Jane Doe',
-    avatarUrl: 'https://i.pravatar.cc/150?u=user-1'
+    displayName: 'Jane Doe',
+    photoURL: 'https://i.pravatar.cc/150?u=user-1'
   }
 ];
 
