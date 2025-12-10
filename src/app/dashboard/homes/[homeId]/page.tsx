@@ -58,11 +58,10 @@ import { useToast } from "@/hooks/use-toast";
 
 
 export default function HomeDetailPage({
-  params,
+  params: { homeId },
 }: {
   params: { homeId: string };
 }) {
-  const { homeId } = params;
   const { user } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
