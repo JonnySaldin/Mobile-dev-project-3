@@ -44,8 +44,9 @@ const formSchema = z.object({
 
 export function AddTaskForm({ onSave }: { onSave?: () => void }) {
   const { toast } = useToast();
-  const { user } = useAuth();
+  const auth = useAuth();
   const firestore = useFirestore();
+  const { user } = useAuth();
   
   const homesQuery = useMemoFirebase(
     () => {
@@ -68,7 +69,8 @@ export function AddTaskForm({ onSave }: { onSave?: () => void }) {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-     if (!user || !firestore) {
+     const currentUser = auth?.currentUser;
+     if (!currentUser || !firestore) {
        toast({
         variant: "destructive",
         title: "Error",
@@ -77,14 +79,14 @@ export function AddTaskForm({ onSave }: { onSave?: () => void }) {
       return;
     }
     
-    const tasksCollection = collection(firestore, `users/${user.uid}/homes/${values.homeId}/maintenanceTasks`);
+    const tasksCollection = collection(firestore, `users/${currentUser.uid}/homes/${values.homeId}/maintenanceTasks`);
     const newTaskRef = doc(tasksCollection);
     const newTaskId = newTaskRef.id;
 
     setDocumentNonBlocking(newTaskRef, {
       ...values,
       id: newTaskId,
-      userId: user.uid,
+      userId: currentUser.uid,
       dueDate: format(values.dueDate, 'yyyy-MM-dd'),
       completed: false,
     }, {});

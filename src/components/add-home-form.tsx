@@ -35,7 +35,7 @@ const formSchema = z.object({
 
 export function AddHomeForm({onSave}: {onSave?: () => void}) {
   const { toast } = useToast();
-  const { user } = useAuth();
+  const auth = useAuth();
   const firestore = useFirestore();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -52,6 +52,7 @@ export function AddHomeForm({onSave}: {onSave?: () => void}) {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    const user = auth?.currentUser;
     if (!user || !firestore) {
        toast({
         variant: "destructive",
