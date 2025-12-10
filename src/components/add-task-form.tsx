@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
 import { CalendarIcon } from "lucide-react";
 import { Calendar } from "./ui/calendar";
 import { format } from "date-fns";
-import { useAuth, useFirestore, useCollection, addDocumentNonBlocking, useMemoFirebase, useUser } from "@/firebase";
+import { useUser, useFirestore, useCollection, addDocumentNonBlocking, useMemoFirebase, updateDocumentNonBlocking } from "@/firebase";
 import { collection, doc } from "firebase/firestore";
 import type { Home } from "@/types";
 import { Skeleton } from "./ui/skeleton";
