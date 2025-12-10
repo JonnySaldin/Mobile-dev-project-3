@@ -44,7 +44,7 @@ import { useToast } from "@/hooks/use-toast";
 export default function HomesPage() {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [editingHome, setEditingHome] = useState<Home | null>(null);
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [deletingHome, setDeletingHome] = useState<Home | null>(null);
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
@@ -60,16 +60,15 @@ export default function HomesPage() {
   
   const showLoadingState = isLoading || isUserLoading;
 
-  const handleDeleteHome = (home: Home) => {
-    if (!user || !firestore || !home) return;
-    const homeRef = doc(firestore, `users/${user.uid}/homes`, home.id);
+  const handleDeleteHome = (homeToDelete: Home) => {
+    if (!user || !firestore || !homeToDelete) return;
+    const homeRef = doc(firestore, `users/${user.uid}/homes`, homeToDelete.id);
     deleteDocumentNonBlocking(homeRef);
     toast({
       title: "Home Deleted",
-      description: `${home.name} has been removed.`,
+      description: `${homeToDelete.name} has been removed.`,
     });
-    setIsDeleteDialogOpen(false);
-    setEditingHome(null);
+    setDeletingHome(null); // Close the confirmation dialog
   };
 
   return (
@@ -158,38 +157,41 @@ export default function HomesPage() {
                     <p>Size: {home.squareFootage.toLocaleString()} sq ft</p>
                 </div>
             </CardContent>
-            <CardFooter>
-              <Dialog open={editingHome?.id === home.id} onOpenChange={(isOpen) => !isOpen && setEditingHome(null)}>
-                <DialogTrigger asChild>
-                  <Button className="w-full" onClick={() => setEditingHome(home)}>
-                    <Wrench className="mr-2 h-4 w-4" /> Manage Home
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Manage Home</DialogTitle>
-                    <DialogDescription>Update the details for your property or delete it.</DialogDescription>
-                  </DialogHeader>
-                  <EditHomeForm home={home} onSave={() => setEditingHome(null)} />
-                   <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-                      <AlertDialogTrigger asChild>
-                          <Button variant="destructive" className="mt-4"><Trash2 className="mr-2 h-4 w-4"/>Delete Home</Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                          <AlertDialogHeader>
-                          <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                          <AlertDialogDescription>
-                              This action cannot be undone. This will permanently delete this home and all of its associated data.
-                          </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
-                          <AlertDialogAction onClick={() => handleDeleteHome(home)}>Continue</AlertDialogAction>
-                          </AlertDialogFooter>
-                      </AlertDialogContent>
-                  </AlertDialog>
-                </DialogContent>
-              </Dialog>
+            <CardFooter className="flex gap-2">
+                <Dialog open={editingHome?.id === home.id} onOpenChange={(isOpen) => !isOpen && setEditingHome(null)}>
+                    <DialogTrigger asChild>
+                        <Button className="w-full" onClick={() => setEditingHome(home)}>
+                            <Wrench className="mr-2 h-4 w-4" /> Edit
+                        </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Edit Home</DialogTitle>
+                            <DialogDescription>Update the details for {home.name}.</DialogDescription>
+                        </DialogHeader>
+                        <EditHomeForm home={home} onSave={() => setEditingHome(null)} />
+                    </DialogContent>
+                </Dialog>
+                
+                <AlertDialog open={deletingHome?.id === home.id} onOpenChange={(isOpen) => !isOpen && setDeletingHome(null)}>
+                    <AlertDialogTrigger asChild>
+                        <Button variant="destructive" onClick={() => setDeletingHome(home)}>
+                            <Trash2 className="mr-2 h-4 w-4"/> Delete
+                        </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                This action cannot be undone. This will permanently delete {deletingHome?.name} and all associated data.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel onClick={() => setDeletingHome(null)}>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => handleDeleteHome(home)}>Continue</AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
             </CardFooter>
           </Card>
         ))}
@@ -197,3 +199,5 @@ export default function HomesPage() {
     </div>
   );
 }
+
+    
