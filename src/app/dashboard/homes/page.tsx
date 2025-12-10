@@ -44,6 +44,7 @@ import { useToast } from "@/hooks/use-toast";
 export default function HomesPage() {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [editingHome, setEditingHome] = useState<Home | null>(null);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
@@ -67,6 +68,7 @@ export default function HomesPage() {
       title: "Home Deleted",
       description: `${home.name} has been removed.`,
     });
+    setIsDeleteDialogOpen(false);
     setEditingHome(null);
   };
 
@@ -169,7 +171,7 @@ export default function HomesPage() {
                     <DialogDescription>Update the details for your property or delete it.</DialogDescription>
                   </DialogHeader>
                   <EditHomeForm home={home} onSave={() => setEditingHome(null)} />
-                   <AlertDialog>
+                   <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
                       <AlertDialogTrigger asChild>
                           <Button variant="destructive" className="mt-4"><Trash2 className="mr-2 h-4 w-4"/>Delete Home</Button>
                       </AlertDialogTrigger>
