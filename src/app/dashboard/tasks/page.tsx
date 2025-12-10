@@ -27,13 +27,13 @@ import {
 } from "@/components/ui/dialog";
 import { AddTaskForm } from "@/components/add-task-form";
 import { TaskList } from "@/components/task-list";
-import { useUser, useFirestore, useCollection, useMemoFirebase, useAuth } from "@/firebase";
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, collectionGroup, query, where } from "firebase/firestore";
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function TasksPage() {
     const [isDialogOpen, setIsDialogOpen] = useState(false);
-    const { user, isUserLoading } = useAuth();
+    const { user, isUserLoading } = useUser();
     const firestore = useFirestore();
 
     const allTasksQuery = useMemoFirebase(

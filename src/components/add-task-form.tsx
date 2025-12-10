@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
 import { CalendarIcon } from "lucide-react";
 import { Calendar } from "./ui/calendar";
 import { format } from "date-fns";
-import { useAuth, useFirestore, useCollection, setDocumentNonBlocking, useMemoFirebase } from "@/firebase";
+import { useAuth, useFirestore, useCollection, setDocumentNonBlocking, useMemoFirebase, useUser } from "@/firebase";
 import { collection, doc } from "firebase/firestore";
 import type { Home } from "@/types";
 import { Skeleton } from "./ui/skeleton";
@@ -46,7 +46,7 @@ export function AddTaskForm({ onSave }: { onSave?: () => void }) {
   const { toast } = useToast();
   const auth = useAuth();
   const firestore = useFirestore();
-  const { user } = useAuth();
+  const { user } = useUser();
   
   const homesQuery = useMemoFirebase(
     () => {
