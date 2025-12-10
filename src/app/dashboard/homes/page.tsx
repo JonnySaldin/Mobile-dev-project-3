@@ -23,14 +23,14 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { AddHomeForm } from "@/components/add-home-form";
-import { useAuth, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection } from "firebase/firestore";
 import type { Home } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function HomesPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const { user, isUserLoading } = useAuth();
+  const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
 
   const homesQuery = useMemoFirebase(
