@@ -55,17 +55,20 @@ export function useCollection<T = any>(
   type StateDataType = ResultItemType[] | null;
 
   const [data, setData] = useState<StateDataType>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(true); // Start loading true
   const [error, setError] = useState<FirestoreError | Error | null>(null);
 
   useEffect(() => {
     // ---- NULL / UNDEFINED GUARD ----
     if (!memoizedTargetRefOrQuery) {
       setData(null);
-      setIsLoading(false);
+      setIsLoading(false); // Not loading if there's no query
       setError(null);
       return;
     }
+
+    setIsLoading(true);
+    setError(null);
 
     // ---- PATH EXTRACTION ----
     const path: string =
@@ -73,28 +76,6 @@ export function useCollection<T = any>(
         ? memoizedTargetRefOrQuery.path
         : (memoizedTargetRefOrQuery as InternalQuery)._query.path.canonicalString();
 
-    // ---- HARD SAFETY GUARD ----
-    // Prevent root or invalid queries from ever reaching Firestore
-    if (
-      !path ||
-      path === '/' ||
-      path === '' ||
-      path.endsWith('/documents') ||
-      path.endsWith('/documents/')
-    ) {
-      const invalidPathError = new Error(
-        `Invalid Firestore query path "${path}". ` +
-          `This usually means the query was constructed before required data (e.g. uid) was available.`
-      );
-
-      setData(null);
-      setIsLoading(false);
-      setError(invalidPathError);
-      return;
-    }
-
-    setIsLoading(true);
-    setError(null);
 
     // ---- SNAPSHOT SUBSCRIPTION ----
     const unsubscribe = onSnapshot(

@@ -13,7 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { PlusCircle, Wrench, Loader2, Home as HomeIcon } from "lucide-react";
+import { PlusCircle, Wrench, Home as HomeIcon } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -30,7 +30,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function HomesPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const { user } = useAuth();
+  const { user, isUserLoading } = useAuth();
   const firestore = useFirestore();
 
   const homesQuery = useMemoFirebase(
@@ -41,6 +41,8 @@ export default function HomesPage() {
     [user, firestore]
   );
   const { data: homes, isLoading } = useCollection<Home>(homesQuery);
+  
+  const showLoadingState = isLoading || isUserLoading;
 
   return (
     <div className="space-y-6">
@@ -68,17 +70,19 @@ export default function HomesPage() {
           </DialogContent>
         </Dialog>
       </div>
-      {isLoading && (
+      {showLoadingState && (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {[...Array(3)].map((_, i) => (
                 <Card key={i}>
-                    <Skeleton className="h-48 w-full" />
-                    <CardContent className="p-6 space-y-4">
+                    <CardHeader className="p-0">
+                        <Skeleton className="h-48 w-full rounded-t-lg" />
+                    </CardHeader>
+                    <CardContent className="p-6 space-y-2">
                         <Skeleton className="h-6 w-3/4" />
-                        <Skeleton className="h-4 w-full" />
-                        <div className="space-y-2">
-                          <Skeleton className="h-4 w-1/2" />
-                          <Skeleton className="h-4 w-1/2" />
+                        <Skeleton className="h-4 w-1/2" />
+                         <div className="pt-2 space-y-1">
+                          <Skeleton className="h-4 w-1/3" />
+                          <Skeleton className="h-4 w-1/3" />
                         </div>
                     </CardContent>
                     <CardFooter>
@@ -88,7 +92,7 @@ export default function HomesPage() {
             ))}
         </div>
       )}
-      {!isLoading && homes && homes.length === 0 && (
+      {!showLoadingState && homes && homes.length === 0 && (
         <Card className="text-center py-12">
             <CardContent>
                 <h3 className="text-xl font-semibold">No Homes Yet</h3>
@@ -100,7 +104,7 @@ export default function HomesPage() {
         </Card>
       )}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {homes?.map((home) => (
+        {!showLoadingState && homes?.map((home) => (
           <Card key={home.id} className="flex flex-col">
             <CardHeader className="p-0">
               {home.imageUrl ? (
