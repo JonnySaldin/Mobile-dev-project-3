@@ -93,8 +93,7 @@ service cloud.firestore {
          * @principle Enforces path-based ownership; access is granted if the request's auth uid matches the `userId` in the path.
          */
         match /homes/{homeId} {
-          allow get: if isOwner(userId);
-          allow list: if isOwner(userId);
+          allow get, list: if isOwner(userId);
           allow create: if isOwner(userId) && request.resource.data.userId == userId;
           allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
           allow delete: if isExistingOwner(userId);
@@ -107,8 +106,7 @@ service cloud.firestore {
              * @principle Inherits ownership from the parent user path. Validates that the `homeId` in the data matches the `homeId` in the path.
              */
             match /appliances/{applianceId} {
-              allow get: if isOwner(userId);
-              allow list: if isOwner(userId);
+              allow get, list: if isOwner(userId);
               allow create: if isOwner(userId) && request.resource.data.homeId == homeId;
               allow update: if isExistingOwner(userId) && request.resource.data.homeId == resource.data.homeId;
               allow delete: if isExistingOwner(userId);
@@ -122,8 +120,7 @@ service cloud.firestore {
              * @principle Inherits ownership from the parent user path. Validates that the `homeId` in the data matches the `homeId` in the path.
              */
             match /maintenanceTasks/{taskId} {
-              allow get: if isOwner(userId);
-              allow list: if isOwner(userId);
+              allow get, list: if isOwner(userId);
               allow create: if isOwner(userId) && request.resource.data.homeId == homeId;
               allow update: if isExistingOwner(userId) && request.resource.data.homeId == resource.data.homeId;
               allow delete: if isExistingOwner(userId);
@@ -144,7 +141,7 @@ service cloud.firestore {
      */
     match /{path=**}/maintenanceTasks/{taskId} {
       allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
-      allow list: if isSignedIn() && request.query.get('where')[0][2] == request.auth.uid;
+      allow list: if isSignedIn() && request.query.where.size() > 0 && request.query.where[0][0] == 'userId' && request.query.where[0][1] == '==' && request.query.where[0][2] == request.auth.uid;
     }
     
     // ------------------------------------------------------------------
