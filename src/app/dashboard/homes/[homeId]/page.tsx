@@ -2,7 +2,8 @@
 'use client';
 
 import Image from "next/image";
-import { notFound } from "next/navigation";
+import { notFound, useRouter } from "next/navigation";
+import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -24,41 +25,77 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { PlusCircle } from "lucide-react";
+import { PlusCircle, Edit, Trash2 } from "lucide-react";
 import { isAfter, parseISO } from "date-fns";
-import { useAuth, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
+import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, deleteDocumentNonBlocking } from "@/firebase";
 import { doc, collection } from "firebase/firestore";
 import type { Home, Appliance } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EditHomeForm } from "@/components/edit-home-form";
+import { useToast } from "@/hooks/use-toast";
+
 
 export default function HomeDetailPage({
   params,
 }: {
   params: { homeId: string };
 }) {
-  const { user } = useAuth();
+  const { user } = useUser();
   const firestore = useFirestore();
+  const router = useRouter();
+  const { toast } = useToast();
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
   const homeRef = useMemoFirebase(
     () => {
-      if (!user || !firestore) return null;
+      if (!user?.uid || !firestore) return null;
       return doc(firestore, `users/${user.uid}/homes`, params.homeId);
     },
-    [user, firestore, params.homeId]
+    [user?.uid, firestore, params.homeId]
   );
   const { data: home, isLoading: isLoadingHome } = useDoc<Home>(homeRef);
 
   const appliancesQuery = useMemoFirebase(
     () => {
-      if (!user || !firestore) return null;
+      if (!user?.uid || !firestore) return null;
       return collection(firestore, `users/${user.uid}/homes/${params.homeId}/appliances`);
     },
-    [user, firestore, params.homeId]
+    [user?.uid, firestore, params.homeId]
   );
   const { data: appliances, isLoading: isLoadingAppliances } = useCollection<Appliance>(appliancesQuery);
   
+  const handleDeleteHome = () => {
+    if (!homeRef) return;
+    deleteDocumentNonBlocking(homeRef);
+    toast({
+        title: "Home Deleted",
+        description: `${home?.name} has been removed.`,
+    });
+    router.push("/dashboard/homes");
+  }
+
   if (isLoadingHome) {
     return (
         <div className="space-y-4">
@@ -83,6 +120,35 @@ export default function HomeDetailPage({
        <div className="flex items-center">
         <h1 className="text-3xl font-bold tracking-tight font-headline">{home.name}</h1>
         <div className="ml-auto flex items-center gap-2">
+            <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+                <DialogTrigger asChild>
+                    <Button variant="outline"><Edit className="mr-2 h-4 w-4"/>Edit</Button>
+                </DialogTrigger>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Edit Home</DialogTitle>
+                        <DialogDescription>Update the details for your property.</DialogDescription>
+                    </DialogHeader>
+                    <EditHomeForm home={home} onSave={() => setIsEditDialogOpen(false)} />
+                </DialogContent>
+            </Dialog>
+             <AlertDialog>
+                <AlertDialogTrigger asChild>
+                    <Button variant="destructive"><Trash2 className="mr-2 h-4 w-4"/>Delete</Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        This action cannot be undone. This will permanently delete this home and all of its associated data, including appliances and tasks.
+                    </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleDeleteHome}>Continue</AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
             <TabsList>
                 <TabsTrigger value="details">Details</TabsTrigger>
                 <TabsTrigger value="appliances">Appliances</TabsTrigger>
