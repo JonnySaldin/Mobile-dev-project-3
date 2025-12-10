@@ -62,6 +62,7 @@ export default function HomeDetailPage({
 }: {
   params: { homeId: string };
 }) {
+  const { homeId } = params;
   const { user } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
@@ -71,18 +72,18 @@ export default function HomeDetailPage({
   const homeRef = useMemoFirebase(
     () => {
       if (!user?.uid || !firestore) return null;
-      return doc(firestore, `users/${user.uid}/homes`, params.homeId);
+      return doc(firestore, `users/${user.uid}/homes`, homeId);
     },
-    [user?.uid, firestore, params.homeId]
+    [user?.uid, firestore, homeId]
   );
   const { data: home, isLoading: isLoadingHome } = useDoc<Home>(homeRef);
 
   const appliancesQuery = useMemoFirebase(
     () => {
       if (!user?.uid || !firestore) return null;
-      return collection(firestore, `users/${user.uid}/homes/${params.homeId}/appliances`);
+      return collection(firestore, `users/${user.uid}/homes/${homeId}/appliances`);
     },
-    [user?.uid, firestore, params.homeId]
+    [user?.uid, firestore, homeId]
   );
   const { data: appliances, isLoading: isLoadingAppliances } = useCollection<Appliance>(appliancesQuery);
   
