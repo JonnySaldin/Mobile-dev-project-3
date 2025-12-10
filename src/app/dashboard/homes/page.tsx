@@ -67,6 +67,7 @@ export default function HomesPage() {
       title: "Home Deleted",
       description: `${home.name} has been removed.`,
     });
+    setEditingHome(null);
   };
 
   return (
