@@ -13,7 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { PlusCircle, Wrench, Home as HomeIcon } from "lucide-react";
+import { PlusCircle, Wrench, Home as HomeIcon, Trash2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -22,16 +22,31 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { AddHomeForm } from "@/components/add-home-form";
-import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection } from "firebase/firestore";
+import { EditHomeForm } from "@/components/edit-home-form";
+import { useUser, useFirestore, useCollection, useMemoFirebase, deleteDocumentNonBlocking } from "@/firebase";
+import { collection, doc } from "firebase/firestore";
 import type { Home } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/hooks/use-toast";
 
 export default function HomesPage() {
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [editingHome, setEditingHome] = useState<Home | null>(null);
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
+  const { toast } = useToast();
 
   const homesQuery = useMemoFirebase(
     () => {
@@ -44,6 +59,16 @@ export default function HomesPage() {
   
   const showLoadingState = isLoading || isUserLoading;
 
+  const handleDeleteHome = (home: Home) => {
+    if (!user || !firestore || !home) return;
+    const homeRef = doc(firestore, `users/${user.uid}/homes`, home.id);
+    deleteDocumentNonBlocking(homeRef);
+    toast({
+      title: "Home Deleted",
+      description: `${home.name} has been removed.`,
+    });
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -53,7 +78,7 @@ export default function HomesPage() {
             Manage your properties and their details.
           </p>
         </div>
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
           <DialogTrigger asChild>
             <Button>
               <PlusCircle className="mr-2 h-4 w-4" /> Add New Home
@@ -66,7 +91,7 @@ export default function HomesPage() {
                 Fill in the details for your new property. Click save when you're done.
               </DialogDescription>
             </DialogHeader>
-            <AddHomeForm onSave={() => setIsDialogOpen(false)} />
+            <AddHomeForm onSave={() => setIsAddDialogOpen(false)} />
           </DialogContent>
         </Dialog>
       </div>
@@ -97,7 +122,7 @@ export default function HomesPage() {
             <CardContent>
                 <h3 className="text-xl font-semibold">No Homes Yet</h3>
                 <p className="text-muted-foreground mt-2 mb-4">Get started by adding your first home.</p>
-                 <Button onClick={() => setIsDialogOpen(true)}>
+                 <Button onClick={() => setIsAddDialogOpen(true)}>
                     <PlusCircle className="mr-2 h-4 w-4" /> Add Home
                 </Button>
             </CardContent>
@@ -131,11 +156,37 @@ export default function HomesPage() {
                 </div>
             </CardContent>
             <CardFooter>
-              <Button asChild className="w-full">
-                <Link href={`/dashboard/homes/${home.id}`}>
-                  <Wrench className="mr-2 h-4 w-4" /> Manage Home
-                </Link>
-              </Button>
+              <Dialog open={editingHome?.id === home.id} onOpenChange={(isOpen) => !isOpen && setEditingHome(null)}>
+                <DialogTrigger asChild>
+                  <Button className="w-full" onClick={() => setEditingHome(home)}>
+                    <Wrench className="mr-2 h-4 w-4" /> Manage Home
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Manage Home</DialogTitle>
+                    <DialogDescription>Update the details for your property or delete it.</DialogDescription>
+                  </DialogHeader>
+                  <EditHomeForm home={home} onSave={() => setEditingHome(null)} />
+                   <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                          <Button variant="destructive" className="mt-4"><Trash2 className="mr-2 h-4 w-4"/>Delete Home</Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                          <AlertDialogHeader>
+                          <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                              This action cannot be undone. This will permanently delete this home and all of its associated data.
+                          </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction onClick={() => handleDeleteHome(home)}>Continue</AlertDialogAction>
+                          </AlertDialogFooter>
+                      </AlertDialogContent>
+                  </AlertDialog>
+                </DialogContent>
+              </Dialog>
             </CardFooter>
           </Card>
         ))}

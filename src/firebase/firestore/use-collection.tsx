@@ -9,8 +9,6 @@ import {
   QuerySnapshot,
   CollectionReference,
 } from 'firebase/firestore';
-import { errorEmitter } from '../error-emitter';
-import { FirestorePermissionError } from '../errors';
 
 /** Utility type to add document ID */
 export type WithId<T> = T & { id: string };
@@ -34,25 +32,22 @@ export function useCollection<T = DocumentData>(
   const [error, setError] = useState<FirestoreError | Error | null>(null);
 
   useEffect(() => {
-    // Set initial state for new query
-    setIsLoading(true);
-    setData(null);
-    setError(null);
-
     if (!memoizedRefOrQuery) {
+      setData(null);
       setIsLoading(false);
+      setError(null);
       return;
     }
-    
+
     if (!memoizedRefOrQuery.__memo) {
-      const memoError = new Error(
+      throw new Error(
         'useCollection: Firestore reference was not memoized. ' +
-        'Wrap the query in useMemoFirebase before passing it in.'
+          'Wrap the query in useMemoFirebase / useMemo before passing it in.'
       );
-      setError(memoError);
-      setIsLoading(false);
-      return;
     }
+
+    setIsLoading(true);
+    setError(null);
 
     const unsubscribe = onSnapshot(
       memoizedRefOrQuery,
@@ -64,21 +59,12 @@ export function useCollection<T = DocumentData>(
 
         setData(results);
         setIsLoading(false);
-        setError(null);
       },
-      (firestoreError: FirestoreError) => {
-        const path = (memoizedRefOrQuery as any)._query?.path?.canonicalString() || 'unknown path';
-        const contextualError = new FirestorePermissionError({
-          operation: 'list',
-          path,
-        });
-        
-        setError(contextualError);
-        setIsLoading(false);
+      (err: FirestoreError) => {
+        // ✅ Surface the REAL Firestore error only
+        setError(err);
         setData(null);
-
-        // trigger global error propagation
-        errorEmitter.emit('permission-error', contextualError);
+        setIsLoading(false);
       }
     );
 
