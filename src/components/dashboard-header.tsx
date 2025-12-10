@@ -26,14 +26,21 @@ import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useUser, useAuth } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useRouter } from 'next/navigation';
 
 export function DashboardHeader() {
     const { user, isUserLoading } = useUser();
     const auth = useAuth();
+    const router = useRouter();
     
     const getInitials = (name?: string | null) => {
         if (!name) return "";
-        return name.split(' ').map(n => n[0]).join('');
+        return name.split(' ').map(n => n[0]).join('').toUpperCase();
+    }
+
+    const handleLogout = async () => {
+        await auth?.signOut();
+        router.push('/login');
     }
 
     return (
@@ -94,10 +101,8 @@ export function DashboardHeader() {
                     height={36}
                     className="rounded-full"
                   />
-                ) : user?.isAnonymous ? (
-                    <span>AN</span>
                 ) : (
-                  <span>{getInitials(user?.displayName) || '??'}</span>
+                  <span className="font-semibold">{getInitials(user?.displayName) || getInitials(user?.email) || 'U'}</span>
                 )}
                 <span className="sr-only">Toggle user menu</span>
               </Button>
@@ -105,10 +110,10 @@ export function DashboardHeader() {
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>{user?.email || 'My Account'}</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Settings</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => router.push('/dashboard/settings')}>Settings</DropdownMenuItem>
               <DropdownMenuItem>Support</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => auth?.signOut()}>Logout</DropdownMenuItem>
+              <DropdownMenuItem onClick={handleLogout}>Logout</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </header>

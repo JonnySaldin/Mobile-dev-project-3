@@ -21,11 +21,11 @@ export default function Home() {
         </Link>
         <nav className="flex items-center gap-4">
           <Button variant="ghost" asChild>
-            <Link href="/dashboard">Log In</Link>
+            <Link href="/login">Log In</Link>
           </Button>
           <Button asChild>
-            <Link href="/dashboard">
-              Get Started <ArrowRight className="ml-2 h-4 w-4" />
+            <Link href="/signup">
+              Sign Up <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
           </Button>
         </nav>
@@ -42,8 +42,8 @@ export default function Home() {
                 HomeHub is your personal assistant for home care. Track appliances, get personalized maintenance tasks powered by AI, and keep your home in top shape, effortlessly.
               </p>
               <Button size="lg" asChild className="text-lg">
-                <Link href="/dashboard">
-                  Explore Your Dashboard
+                <Link href="/signup">
+                  Get Started for Free
                 </Link>
               </Button>
             </div>

@@ -5,13 +5,13 @@ import {
   Home,
   Loader2,
 } from "lucide-react";
-
+import { useRouter } from "next/navigation";
 import {
   DashboardNav,
   SettingsNav,
 } from "@/components/dashboard-nav";
 
-import { useUser, useAuth, initiateAnonymousSignIn } from "@/firebase";
+import { useUser, useAuth } from "@/firebase";
 import { useEffect, useState } from "react";
 import { DashboardHeader } from "@/components/dashboard-header";
 
@@ -22,7 +22,7 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const { user, isUserLoading } = useUser();
-  const auth = useAuth();
+  const router = useRouter();
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
@@ -30,10 +30,18 @@ export default function DashboardLayout({
   }, []);
 
   useEffect(() => {
-    if (!isUserLoading && !user) {
-      initiateAnonymousSignIn(auth);
+    if (isClient && !isUserLoading && !user) {
+      router.push('/login');
     }
-  }, [user, isUserLoading, auth]);
+  }, [user, isUserLoading, router, isClient]);
+
+  if (isUserLoading || !user) {
+     return (
+        <div className="flex h-screen w-full items-center justify-center">
+            <Loader2 className="h-10 w-10 animate-spin text-primary" />
+        </div>
+     )
+  }
 
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
@@ -60,13 +68,7 @@ export default function DashboardLayout({
       <div className="flex flex-col">
         {isClient ? <DashboardHeader /> : <div className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6"></div>}
         <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 bg-background">
-          {isUserLoading ? (
-            <div className="flex-1 flex items-center justify-center">
-              <Loader2 className="h-10 w-10 animate-spin text-primary" />
-            </div>
-          ) : (
-             children
-          )}
+          {children}
         </main>
       </div>
     </div>
