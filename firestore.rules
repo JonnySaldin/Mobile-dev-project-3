@@ -80,55 +80,71 @@ service cloud.firestore {
       allow create: if isOwner(userId) && request.resource.data.id == userId;
       allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
       allow delete: if isExistingOwner(userId);
-    }
 
-    // ------------------------------------------------------------------
-    // Home & Sub-collection Rules
-    // ------------------------------------------------------------------
+        // ------------------------------------------------------------------
+        // Home & Sub-collection Rules
+        // ------------------------------------------------------------------
 
-    /**
-     * @description Secures home documents, which are owned by a user.
-     * @path /users/{userId}/homes/{homeId}
-     * @allow (create) The user with id `userId` creating a new home document under their own profile.
-     * @deny (get) A different user trying to read a home document they do not own.
-     * @principle Enforces path-based ownership; access is granted if the request's auth uid matches the `userId` in the path.
-     */
-    match /users/{userId}/homes/{homeId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingOwner(userId);
+        /**
+         * @description Secures home documents, which are owned by a user.
+         * @path /users/{userId}/homes/{homeId}
+         * @allow (create) The user with id `userId` creating a new home document under their own profile.
+         * @deny (get) A different user trying to read a home document they do not own.
+         * @principle Enforces path-based ownership; access is granted if the request's auth uid matches the `userId` in the path.
+         */
+        match /homes/{homeId} {
+          allow get: if isOwner(userId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId) && request.resource.data.userId == userId;
+          allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+          allow delete: if isExistingOwner(userId);
+        
+            /**
+             * @description Secures appliance documents, which belong to a home.
+             * @path /users/{userId}/homes/{homeId}/appliances/{applianceId}
+             * @allow (list) The user with id `userId` listing all appliances for one of their homes.
+             * @deny (create) The user `userId` trying to create an appliance under another user's home.
+             * @principle Inherits ownership from the parent user path. Validates that the `homeId` in the data matches the `homeId` in the path.
+             */
+            match /appliances/{applianceId} {
+              allow get: if isOwner(userId);
+              allow list: if isOwner(userId);
+              allow create: if isOwner(userId) && request.resource.data.homeId == homeId;
+              allow update: if isExistingOwner(userId) && request.resource.data.homeId == resource.data.homeId;
+              allow delete: if isExistingOwner(userId);
+            }
+
+            /**
+             * @description Secures maintenance task documents, which belong to a home.
+             * @path /users/{userId}/homes/{homeId}/maintenanceTasks/{taskId}
+             * @allow (update) The user with id `userId` updating a maintenance task for one of their homes.
+             * @deny (delete) A different user attempting to delete a maintenance task they do not own.
+             * @principle Inherits ownership from the parent user path. Validates that the `homeId` in the data matches the `homeId` in the path.
+             */
+            match /maintenanceTasks/{taskId} {
+              allow get: if isOwner(userId);
+              allow list: if isOwner(userId);
+              allow create: if isOwner(userId) && request.resource.data.homeId == homeId;
+              allow update: if isExistingOwner(userId) && request.resource.data.homeId == resource.data.homeId;
+              allow delete: if isExistingOwner(userId);
+            }
+        }
     }
     
-    /**
-     * @description Secures appliance documents, which belong to a home.
-     * @path /users/{userId}/homes/{homeId}/appliances/{applianceId}
-     * @allow (list) The user with id `userId` listing all appliances for one of their homes.
-     * @deny (create) The user `userId` trying to create an appliance under another user's home.
-     * @principle Inherits ownership from the parent user path. Validates that the `homeId` in the data matches the `homeId` in the path.
-     */
-    match /users/{userId}/homes/{homeId}/appliances/{applianceId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.homeId == homeId;
-      allow update: if isExistingOwner(userId) && request.resource.data.homeId == resource.data.homeId;
-      allow delete: if isExistingOwner(userId);
-    }
+    // ------------------------------------------------------------------
+    // Collection Group Rules
+    // ------------------------------------------------------------------
 
     /**
-     * @description Secures maintenance task documents, which belong to a home.
-     * @path /users/{userId}/homes/{homeId}/maintenanceTasks/{taskId}
-     * @allow (update) The user with id `userId` updating a maintenance task for one of their homes.
-     * @deny (delete) A different user attempting to delete a maintenance task they do not own.
-     * @principle Inherits ownership from the parent user path. Validates that the `homeId` in the data matches the `homeId` in the path.
+     * @description Enables collectionGroup queries for 'maintenanceTasks'.
+     * @note REQUIRED for queries like `collectionGroup('maintenanceTasks').where('userId', '==', auth.uid)`.
+     * This rule allows a signed-in user to read any task document in the 'maintenanceTasks'
+     * group, as long as the 'userId' field inside that document matches their own ID. This does
+     * NOT use path-based security, but rather checks the data inside the document itself.
      */
-    match /users/{userId}/homes/{homeId}/maintenanceTasks/{taskId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.homeId == homeId;
-      allow update: if isExistingOwner(userId) && request.resource.data.homeId == resource.data.homeId;
-      allow delete: if isExistingOwner(userId);
+    match /{path=**}/maintenanceTasks/{taskId} {
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow list: if isSignedIn() && request.query.get('where')[0][2] == request.auth.uid;
     }
     
     // ------------------------------------------------------------------
