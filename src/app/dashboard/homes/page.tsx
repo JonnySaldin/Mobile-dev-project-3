@@ -2,7 +2,7 @@
 'use client';
 
 import Image from "next/image";
-import { use, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -40,6 +40,7 @@ import type { Home } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 export default function HomesPage() {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
@@ -73,7 +74,7 @@ export default function HomesPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col h-full space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight font-headline">My Homes</h1>
@@ -98,6 +99,7 @@ export default function HomesPage() {
           </DialogContent>
         </Dialog>
       </div>
+      <ScrollArea className="flex-grow overflow-y-auto pr-6 -mr-6">
       {showLoadingState && (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {[...Array(3)].map((_, i) => (
@@ -197,6 +199,7 @@ export default function HomesPage() {
           </Card>
         ))}
       </div>
+      </ScrollArea>
     </div>
   );
 }
