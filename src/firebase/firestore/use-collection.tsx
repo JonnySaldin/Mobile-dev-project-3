@@ -12,7 +12,6 @@ import {
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 
-
 /** Utility type to add document ID */
 export type WithId<T> = T & { id: string };
 
@@ -70,10 +69,12 @@ export function useCollection<T = DocumentData>(
           path,
         });
 
+        // Set the more specific error for local state
         setError(contextualError);
         setData(null);
         setIsLoading(false);
 
+        // Emit the error for the global listener
         errorEmitter.emit('permission-error', contextualError);
       }
     );

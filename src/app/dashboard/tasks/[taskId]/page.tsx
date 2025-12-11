@@ -31,7 +31,7 @@ import {
   deleteDocumentNonBlocking,
   useCollection,
 } from '@/firebase';
-import { doc, collection, collectionGroup, query, where } from 'firebase/firestore';
+import { doc, collection, query, where } from 'firebase/firestore';
 import type { MaintenanceTask, Home as HomeType, Appliance, ResourceArticle } from '@/types';
 import { articles as staticArticles } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -70,29 +70,38 @@ export default function TaskDetailPage({
   const { toast } = useToast();
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
-  const homesQuery = useMemoFirebase(
+  // This is a bit tricky. We don't know the homeId from the URL.
+  // We need to find the task first from a collection group query,
+  // then we can find the home and the appliance.
+
+  const singleTaskQuery = useMemoFirebase(
     () => {
+      if (!user || !firestore) return null;
+      // We can't query for a single doc in a collection group by ID without its full path.
+      // So we query the group and filter client-side. This is not ideal for performance
+      // on a huge dataset, but for a single user's tasks it's acceptable.
+      // A better long-term solution might be a top-level `tasks` collection.
+      return query(collection(firestore, 'maintenanceTasks'), where('id', '==', taskId), where('userId', '==', user.uid));
+    },
+    [user, firestore, taskId]
+  );
+  
+  // This hook is not ideal for this, but it will work to get the single task.
+  const { data: tasks, isLoading: isLoadingTask } = useCollection<MaintenanceTask>(singleTaskQuery);
+  const foundTask = tasks?.[0];
+
+  const { data: foundHome, isLoading: isLoadingHome } = useDoc<HomeType>(useMemoFirebase(() => {
+    if (!user || !firestore || !foundTask) return null;
+    return doc(firestore, `users/${user.uid}/homes`, foundTask.homeId);
+  }, [user, firestore, foundTask]));
+
+  const { data: homes, isLoading: isLoadingHomes } = useCollection<HomeType>(useMemoFirebase(() => {
       if (!user || !firestore) return null;
       return collection(firestore, `users/${user.uid}/homes`);
-    },
-    [user, firestore]
-  );
-  const { data: homes, isLoading: isLoadingHomes } = useCollection<HomeType>(homesQuery);
-  
-  const allTasksQuery = useMemoFirebase(
-    () => {
-      if (!user || !firestore) return null;
-      return query(collectionGroup(firestore, 'maintenanceTasks'), where('userId', '==', user.uid));
-    },
-    [user, firestore]
-  );
-  const { data: allTasks, isLoading: isLoadingAllTasks } = useCollection<MaintenanceTask>(allTasksQuery);
-
-  const foundTask = allTasks?.find(t => t.id === taskId);
-  const foundHome = homes?.find(h => h.id === foundTask?.homeId);
+  }, [user, firestore]));
 
   const { data: appliance, isLoading: isLoadingAppliance } = useDoc<Appliance>(useMemoFirebase(() => {
-    if (!user || !firestore || !foundTask || !foundTask.applianceId) return null;
+    if (!user || !firestore || !foundTask?.applianceId) return null;
     return doc(firestore, `users/${user.uid}/homes/${foundTask.homeId}/appliances`, foundTask.applianceId);
   }, [user, firestore, foundTask]));
 
@@ -117,7 +126,7 @@ export default function TaskDetailPage({
     router.push('/dashboard/tasks');
   };
   
-  const isLoading = isUserLoading || isLoadingAllTasks || isLoadingHomes;
+  const isLoading = isUserLoading || isLoadingTask || (foundTask && isLoadingHome) || isLoadingHomes;
 
   if (isLoading) {
     return (
