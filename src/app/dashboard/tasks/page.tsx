@@ -30,6 +30,7 @@ import { TaskList } from "@/components/task-list";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, collectionGroup, query, where } from "firebase/firestore";
 import { Skeleton } from '@/components/ui/skeleton';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 export default function TasksPage() {
     const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -66,7 +67,7 @@ export default function TasksPage() {
     const isLoading = isLoadingTasks || isLoadingHomes || isUserLoading;
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col h-full space-y-4">
        <div className="flex items-start justify-between">
           <div>
             <h1 className="text-3xl font-bold tracking-tight font-headline">Tasks</h1>
@@ -97,49 +98,51 @@ export default function TasksPage() {
           </div>
        </div>
 
-      <Tabs defaultValue="all">
-        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
-          <TabsTrigger value="all">All</TabsTrigger>
-          <TabsTrigger value="upcoming">Upcoming</TabsTrigger>
-          <TabsTrigger value="overdue">Overdue {filteredTasks.overdue.length > 0 && <Badge variant="destructive" className="ml-2">{filteredTasks.overdue.length}</Badge>}</TabsTrigger>
-          <TabsTrigger value="done">Done</TabsTrigger>
-        </TabsList>
-        
-        {isLoading ? (
-          <Card><CardContent className="pt-6"><Skeleton className="h-40 w-full" /></CardContent></Card>
-        ) : (
-        <>
-          <TabsContent value="all">
-            <Card>
-              <CardContent className="pt-6">
-                <TaskList tasks={filteredTasks.all} homes={homes || []} />
-              </CardContent>
-            </Card>
-          </TabsContent>
-          <TabsContent value="upcoming">
-            <Card>
-              <CardContent className="pt-6">
-                <TaskList tasks={filteredTasks.upcoming} homes={homes || []} />
-              </CardContent>
-            </Card>
-          </TabsContent>
-          <TabsContent value="overdue">
-            <Card>
-              <CardContent className="pt-6">
-                <TaskList tasks={filteredTasks.overdue} homes={homes || []} />
-              </CardContent>
-            </Card>
-          </TabsContent>
-          <TabsContent value="done">
-            <Card>
-              <CardContent className="pt-6">
-                <TaskList tasks={filteredTasks.done} homes={homes || []} />
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </>
-        )}
-      </Tabs>
+      <ScrollArea className="flex-grow pr-6 -mr-6">
+        <Tabs defaultValue="all">
+          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
+            <TabsTrigger value="all">All</TabsTrigger>
+            <TabsTrigger value="upcoming">Upcoming</TabsTrigger>
+            <TabsTrigger value="overdue">Overdue {filteredTasks.overdue.length > 0 && <Badge variant="destructive" className="ml-2">{filteredTasks.overdue.length}</Badge>}</TabsTrigger>
+            <TabsTrigger value="done">Done</TabsTrigger>
+          </TabsList>
+          
+          {isLoading ? (
+            <Card><CardContent className="pt-6"><Skeleton className="h-40 w-full" /></CardContent></Card>
+          ) : (
+          <>
+            <TabsContent value="all">
+              <Card>
+                <CardContent className="pt-6">
+                  <TaskList tasks={filteredTasks.all} homes={homes || []} />
+                </CardContent>
+              </Card>
+            </TabsContent>
+            <TabsContent value="upcoming">
+              <Card>
+                <CardContent className="pt-6">
+                  <TaskList tasks={filteredTasks.upcoming} homes={homes || []} />
+                </CardContent>
+              </Card>
+            </TabsContent>
+            <TabsContent value="overdue">
+              <Card>
+                <CardContent className="pt-6">
+                  <TaskList tasks={filteredTasks.overdue} homes={homes || []} />
+                </CardContent>
+              </Card>
+            </TabsContent>
+            <TabsContent value="done">
+              <Card>
+                <CardContent className="pt-6">
+                  <TaskList tasks={filteredTasks.done} homes={homes || []} />
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </>
+          )}
+        </Tabs>
+      </ScrollArea>
     </div>
   );
 }
