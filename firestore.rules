@@ -1,3 +1,4 @@
+
 /**
  * @file firestore.rules
  * @description Firestore Security Rules for the HomeHub application.
@@ -136,14 +137,12 @@ service cloud.firestore {
      * @description Enables collectionGroup queries for 'maintenanceTasks'.
      * @note REQUIRED for queries like `collectionGroup('maintenanceTasks').where('userId', '==', auth.uid)`.
      * This rule allows a signed-in user to read any task document in the 'maintenanceTasks'
-     * group, as long as the 'userId' field inside that document matches their own ID. This does
-     * NOT use path-based security, but rather checks the data inside the document itself.
+     * group, as long as the 'userId' field inside that document matches their own ID.
      */
-    match /{path=**}/maintenanceTasks/{taskId} {
-      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
-      allow list: if isSignedIn() && request.query.where.size() > 0 && request.query.where[0][0] == 'userId' && request.query.where[0][1] == '==' && request.query.where[0][2] == request.auth.uid;
-    }
-    
+     match /{path=**}/maintenanceTasks/{taskId} {
+       allow get, list: if isSignedIn() && resource.data.userId == request.auth.uid;
+     }
+
     // ------------------------------------------------------------------
     // Public Content Rules
     // ------------------------------------------------------------------

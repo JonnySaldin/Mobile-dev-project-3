@@ -58,8 +58,7 @@ export function TaskList({ tasks, homes }: TaskListProps) {
 
     const taskRef = doc(
       firestore,
-      `users/${auth.currentUser.uid}/homes/${task.homeId}/maintenanceTasks`,
-      task.id
+      `users/${auth.currentUser.uid}/homes/${task.homeId}/maintenanceTasks/${task.id}`
     );
     updateDocumentNonBlocking(taskRef, { completed: !task.completed });
     toast({
@@ -71,8 +70,7 @@ export function TaskList({ tasks, homes }: TaskListProps) {
     if (!auth?.currentUser || !firestore) return;
     const taskRef = doc(
       firestore,
-      `users/${auth.currentUser.uid}/homes/${task.homeId}/maintenanceTasks`,
-      task.id
+      `users/${auth.currentUser.uid}/homes/${task.homeId}/maintenanceTasks/${task.id}`
     );
     deleteDocumentNonBlocking(taskRef);
     toast({

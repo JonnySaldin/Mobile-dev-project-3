@@ -126,7 +126,9 @@ export default function TaskDetailPage({
 
   const handleToggleComplete = () => {
     if (!user || !firestore || !foundTask || !foundHome) return;
-    const taskRef = doc(firestore, `users/${user.uid}/homes/${foundHome.id}/maintenanceTasks`, foundTask.id);
+    const taskRef = doc(firestore, 
+      `users/${user.uid}/homes/${foundHome.id}/maintenanceTasks/${foundTask.id}`
+    );
     const newCompletedStatus = !foundTask.completed;
     updateDocumentNonBlocking(taskRef, { completed: newCompletedStatus });
     setFoundTask(prev => prev ? { ...prev, completed: newCompletedStatus } : null);
