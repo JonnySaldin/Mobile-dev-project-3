@@ -61,13 +61,20 @@ import Image from 'next/image';
 async function getTaskById(db: any, userId: string, taskId: string): Promise<MaintenanceTask | null> {
     if (!db || !userId || !taskId) return null;
     const tasksRef = collectionGroup(db, 'maintenanceTasks');
-    const q = query(tasksRef, where('userId', '==', userId), where('id', '==', taskId));
-    const querySnapshot = await getDocs(q);
-    if (querySnapshot.empty) {
+    const q = query(tasksRef, where('id', '==', taskId), where('userId', '==', userId));
+    
+    try {
+        const querySnapshot = await getDocs(q);
+        if (querySnapshot.empty) {
+            console.log(`No task found with id: ${taskId} for user: ${userId}`);
+            return null;
+        }
+        const docData = querySnapshot.docs[0].data();
+        return docData as MaintenanceTask;
+    } catch (error) {
+        console.error("Error fetching task by ID:", error);
         return null;
     }
-    const docData = querySnapshot.docs[0].data();
-    return docData as MaintenanceTask;
 }
 
 
@@ -87,7 +94,7 @@ export default function TaskDetailPage({
 
   useEffect(() => {
     async function fetchTask() {
-        if (user && firestore) {
+        if (user && firestore && taskId) {
             setIsLoadingTask(true);
             const task = await getTaskById(firestore, user.uid, taskId);
             setFoundTask(task);
@@ -98,29 +105,33 @@ export default function TaskDetailPage({
   }, [user, firestore, taskId]);
 
 
-  const { data: foundHome, isLoading: isLoadingHome } = useDoc<HomeType>(useMemoFirebase(() => {
+  const homeDocRef = useMemoFirebase(() => {
     if (!user || !firestore || !foundTask) return null;
     return doc(firestore, `users/${user.uid}/homes`, foundTask.homeId);
-  }, [user, firestore, foundTask]));
+  }, [user, firestore, foundTask]);
+  const { data: foundHome, isLoading: isLoadingHome } = useDoc<HomeType>(homeDocRef);
 
-  const { data: homes, isLoading: isLoadingHomes } = useCollection<HomeType>(useMemoFirebase(() => {
+  const homesQuery = useMemoFirebase(() => {
       if (!user || !firestore) return null;
       return collection(firestore, `users/${user.uid}/homes`);
-  }, [user, firestore]));
+  }, [user, firestore]);
+  const { data: homes, isLoading: isLoadingHomes } = useCollection<HomeType>(homesQuery);
 
-  const { data: appliance, isLoading: isLoadingAppliance } = useDoc<Appliance>(useMemoFirebase(() => {
-    if (!user || !firestore || !foundTask?.applianceId) return null;
+  const applianceDocRef = useMemoFirebase(() => {
+    if (!user || !firestore || !foundTask?.applianceId || !foundTask.homeId) return null;
     return doc(firestore, `users/${user.uid}/homes/${foundTask.homeId}/appliances`, foundTask.applianceId);
-  }, [user, firestore, foundTask]));
+  }, [user, firestore, foundTask]);
+  const { data: appliance, isLoading: isLoadingAppliance } = useDoc<Appliance>(applianceDocRef);
 
 
   const handleToggleComplete = () => {
     if (!user || !firestore || !foundTask || !foundHome) return;
     const taskRef = doc(firestore, `users/${user.uid}/homes/${foundHome.id}/maintenanceTasks`, foundTask.id);
-    updateDocumentNonBlocking(taskRef, { completed: !foundTask.completed });
-    setFoundTask(prev => prev ? { ...prev, completed: !prev.completed } : null);
+    const newCompletedStatus = !foundTask.completed;
+    updateDocumentNonBlocking(taskRef, { completed: newCompletedStatus });
+    setFoundTask(prev => prev ? { ...prev, completed: newCompletedStatus } : null);
     toast({
-      title: `Task ${foundTask.completed ? 'marked as incomplete' : 'completed'}!`,
+      title: `Task ${newCompletedStatus ? 'completed' : 'marked as incomplete'}!`,
     });
   };
 
@@ -135,13 +146,13 @@ export default function TaskDetailPage({
     router.push('/dashboard/tasks');
   };
   
-  const isLoading = isUserLoading || isLoadingTask || (foundTask && isLoadingHome) || isLoadingHomes;
+  const isLoading = isUserLoading || isLoadingTask || (foundTask && (isLoadingHome || isLoadingAppliance)) || isLoadingHomes;
 
   if (isLoading) {
     return (
       <div className="space-y-6">
         <div className="flex items-center gap-4">
-          <Skeleton className="h-10 w-10" />
+          <Skeleton className="h-10 w-10 rounded-full" />
           <div className="flex-1 space-y-2">
             <Skeleton className="h-8 w-1/2" />
             <Skeleton className="h-4 w-1/4" />
@@ -380,5 +391,4 @@ export default function TaskDetailPage({
       </div>
     </div>
   );
-
-    
+}
