@@ -31,7 +31,7 @@ import {
   deleteDocumentNonBlocking,
   useCollection,
 } from '@/firebase';
-import { doc, collection, query, where, getDocs, collectionGroup } from 'firebase/firestore';
+import { doc, collection, query, where, getDocs, collectionGroup, type Firestore } from 'firebase/firestore';
 import type { MaintenanceTask, Home as HomeType, Appliance, ResourceArticle } from '@/types';
 import { articles as staticArticles } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -58,7 +58,7 @@ import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 
-async function getTaskById(db: any, userId: string, taskId: string): Promise<MaintenanceTask | null> {
+async function getTaskById(db: Firestore, userId: string, taskId: string): Promise<MaintenanceTask | null> {
     if (!db || !userId || !taskId) return null;
     const tasksRef = collectionGroup(db, 'maintenanceTasks');
     const q = query(tasksRef, where('id', '==', taskId), where('userId', '==', userId));
@@ -392,3 +392,5 @@ export default function TaskDetailPage({
     </div>
   );
 }
+
+    
