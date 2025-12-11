@@ -77,16 +77,14 @@ export function useDoc<T = any>(
         setIsLoading(false);
       },
       (firestoreError: FirestoreError) => {
-        const contextualError = new FirestorePermissionError({
+        setError(firestoreError);
+        setData(null);
+        setIsLoading(false);
+        // We can still emit the error for debugging, but the component gets a standard error.
+        errorEmitter.emit('permission-error', new FirestorePermissionError({
           operation: 'get',
           path: memoizedDocRef.path,
-        })
-
-        setError(contextualError)
-        setData(null)
-        setIsLoading(false)
-
-        errorEmitter.emit('permission-error', contextualError);
+        }));
       }
     );
 
@@ -95,3 +93,5 @@ export function useDoc<T = any>(
 
   return { data, isLoading, error };
 }
+
+    

@@ -9,8 +9,6 @@ import {
   QuerySnapshot,
   CollectionReference,
 } from 'firebase/firestore';
-import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
 
 /** Utility type to add document ID */
 export type WithId<T> = T & { id: string };
@@ -62,20 +60,11 @@ export function useCollection<T = DocumentData>(
         setData(results);
         setIsLoading(false);
       },
-      (firestoreError: FirestoreError) => {
-        const path = (memoizedRefOrQuery as any)._query?.path?.canonicalString() || 'unknown path';
-        const contextualError = new FirestorePermissionError({
-          operation: 'list',
-          path,
-        });
-
-        // Set the more specific error for local state
-        setError(contextualError);
+      (err: FirestoreError) => {
+        // ✅ Surface the REAL Firestore error only
+        setError(err);
         setData(null);
         setIsLoading(false);
-
-        // Emit the error for the global listener
-        errorEmitter.emit('permission-error', contextualError);
       }
     );
 

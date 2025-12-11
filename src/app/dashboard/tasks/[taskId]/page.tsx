@@ -31,7 +31,7 @@ import {
   deleteDocumentNonBlocking,
   useCollection,
 } from '@/firebase';
-import { doc, collection, query, where } from 'firebase/firestore';
+import { doc, collection, query, where, getDocs, collectionGroup } from 'firebase/firestore';
 import type { MaintenanceTask, Home as HomeType, Appliance, ResourceArticle } from '@/types';
 import { articles as staticArticles } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -54,9 +54,22 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
+
+async function getTaskById(db: any, userId: string, taskId: string): Promise<MaintenanceTask | null> {
+    if (!db || !userId || !taskId) return null;
+    const tasksRef = collectionGroup(db, 'maintenanceTasks');
+    const q = query(tasksRef, where('userId', '==', userId), where('id', '==', taskId));
+    const querySnapshot = await getDocs(q);
+    if (querySnapshot.empty) {
+        return null;
+    }
+    const docData = querySnapshot.docs[0].data();
+    return docData as MaintenanceTask;
+}
+
 
 export default function TaskDetailPage({
   params,
@@ -69,26 +82,21 @@ export default function TaskDetailPage({
   const router = useRouter();
   const { toast } = useToast();
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [foundTask, setFoundTask] = useState<MaintenanceTask | null>(null);
+  const [isLoadingTask, setIsLoadingTask] = useState(true);
 
-  // This is a bit tricky. We don't know the homeId from the URL.
-  // We need to find the task first from a collection group query,
-  // then we can find the home and the appliance.
+  useEffect(() => {
+    async function fetchTask() {
+        if (user && firestore) {
+            setIsLoadingTask(true);
+            const task = await getTaskById(firestore, user.uid, taskId);
+            setFoundTask(task);
+            setIsLoadingTask(false);
+        }
+    }
+    fetchTask();
+  }, [user, firestore, taskId]);
 
-  const singleTaskQuery = useMemoFirebase(
-    () => {
-      if (!user || !firestore) return null;
-      // We can't query for a single doc in a collection group by ID without its full path.
-      // So we query the group and filter client-side. This is not ideal for performance
-      // on a huge dataset, but for a single user's tasks it's acceptable.
-      // A better long-term solution might be a top-level `tasks` collection.
-      return query(collection(firestore, 'maintenanceTasks'), where('id', '==', taskId), where('userId', '==', user.uid));
-    },
-    [user, firestore, taskId]
-  );
-  
-  // This hook is not ideal for this, but it will work to get the single task.
-  const { data: tasks, isLoading: isLoadingTask } = useCollection<MaintenanceTask>(singleTaskQuery);
-  const foundTask = tasks?.[0];
 
   const { data: foundHome, isLoading: isLoadingHome } = useDoc<HomeType>(useMemoFirebase(() => {
     if (!user || !firestore || !foundTask) return null;
@@ -110,6 +118,7 @@ export default function TaskDetailPage({
     if (!user || !firestore || !foundTask || !foundHome) return;
     const taskRef = doc(firestore, `users/${user.uid}/homes/${foundHome.id}/maintenanceTasks`, foundTask.id);
     updateDocumentNonBlocking(taskRef, { completed: !foundTask.completed });
+    setFoundTask(prev => prev ? { ...prev, completed: !prev.completed } : null);
     toast({
       title: `Task ${foundTask.completed ? 'marked as incomplete' : 'completed'}!`,
     });
@@ -371,4 +380,5 @@ export default function TaskDetailPage({
       </div>
     </div>
   );
-}
+
+    
